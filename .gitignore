@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env*
+.dev.vars*
+*.sqlite*
+*.tar.gz
+*.log
+.wrangler/
+.sites-runtime/
+*.zip
+screenshots/
+data/

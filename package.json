@@ -1,0 +1,7 @@
+{
+ "name":"onbeat-sites",
+ "private":true,
+ "type":"module",
+ "scripts":{"build":"node scripts/build.mjs","test":"node --test test/worker.mjs"},
+ "engines":{"node":">=24.12.0"}
+}

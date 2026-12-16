@@ -1,0 +1,45 @@
+export interface Category {
+  id: string
+  name: string
+}
+export interface Product {
+  id: string
+  name: string
+  artist: string
+  description: string
+  price: number
+  images: string[]
+  options: string[]
+  categoryId: string
+  visible: boolean
+  available: boolean
+}
+export interface Catalog {
+  categories: Category[]
+  products: Product[]
+}
+export interface CartLine {
+  productId: string
+  option: string
+  quantity: number
+  price: number
+}
+export interface Customer {
+  name: string
+  phone: string
+  address: string
+  note: string
+}
+export type OrderStatus = 'new' | 'confirmed' | 'completed' | 'cancelled'
+export interface OrderItem extends CartLine {
+  name: string
+  artist: string
+  image: string
+}
+export interface Order extends Customer {
+  id: string
+  createdAt: string
+  status: OrderStatus
+  total: number
+  items: OrderItem[]
+}

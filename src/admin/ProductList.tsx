@@ -70,7 +70,7 @@ export function ProductList({ catalog, filters, onFilter, onOpen, update, busy }
         <h2>Product list <span>{result.length}</span></h2>
         <SearchField value={text} onChange={(text) => change({ text })} placeholder="Search products, artists or categories" />
       </div>
-      <div className="adm-filters">
+      <div className={category === 'all' ? 'adm-filters' : 'adm-filters adm-category-filtered'}>
         <SelectField label="Filter by category" value={category} onChange={(category) => change({ category })}>
           <option value="all">All categories</option>
           {categories.map((c) => <option key={c.id} value={c.id}>{categoryLabel(c.name)}</option>)}

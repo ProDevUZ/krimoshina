@@ -288,6 +288,8 @@
   .adm-head .adm-brand { margin-left: 10px; }
   .adm-head .adm-quick { gap: 6px; }
   .adm-head .adm-quick button { width: 44px; justify-content: center; }
+  .adm-heading { flex-wrap: wrap; row-gap: 4px; }
+  .adm-heading .adm-tools { flex-wrap: wrap; }
   .adm .adm-tools .adm-more, .adm .adm-tools .adm-danger { padding-inline: 5px; }
   .adm-head nav button { border-radius: 8px; min-height: 48px; font-size: .75rem; }
   .adm-status-tabs { grid-template-columns: minmax(44px, .75fr) minmax(44px, .75fr) 1.2fr 1.25fr 1.15fr; }
@@ -296,8 +298,12 @@
   .adm .adm-list, .adm-shell .adm-contacts { padding-inline: 12px; }
   .adm-shell .adm-drops .adm-records { gap: 12px; }
   .adm-shell .adm-recent .adm-summary-row img { width: 32px; }
-  .adm-shell .adm-summary-row { gap: 6px; grid-template-columns: auto minmax(0, 1fr) auto auto; }
+  .adm-shell .adm-summary-row { gap: 4px 10px; grid-template-columns: auto minmax(0, 1fr) auto; }
+  .adm-summary-row > :is(img, span:first-of-type) { grid-row: 1 / 3; }
+  .adm-summary-row > b, .adm-summary-row .adm-chip { grid-column: 3; justify-self: end; }
+  .adm-summary-row small { text-wrap: balance; }
   .adm-shell .adm-summary-row .adm-chip { font-size: .76rem; padding-inline: 6px; }
+  .adm-ident small, .campaign-list :is(b, small) { white-space: normal; overflow: visible; }
   .stock-summary { gap: 6px; margin-bottom: 12px; justify-content: space-between; }
   .stock-summary button { min-width: 44px; font-size: clamp(.7rem, 3.15vw, .86rem); }
   .stock-summary button b { display: block; font-size: 1rem; margin: 2px 0 0; }
@@ -306,7 +312,9 @@
   .ranking .adm-section-title h2 { flex-basis: 100%; }
   .ranking .adm-select { margin: 0 auto 0 0; }
   .studio-switch button { padding: 0 9px; min-height: 40px; }
-  .trend-bars { height: 98px; }
+  .trend-scroll { scroll-snap-type: x mandatory; }
+  .trend-bars { height: 98px; width: var(--trend-width, 100%); }
+  .trend-bars button { scroll-snap-align: end; }
   .trend-bars :is(b,small) { font-size: .73rem; }
   .rank-row { gap: 8px; font-size: .82rem; }
   .rank-row img { width: 32px; }
@@ -321,6 +329,24 @@
   .adm-shell .adm-products .adm-product-title small { font-size: .76rem; }
   .adm-settings .adm-heading { margin-top: -6px; }
 }
+@media (max-width: 480px) {
+  .adm-heading:has(.adm-danger) .adm-tools { flex-basis: 100%; justify-content: space-between; }
+  .adm-shell .adm-mix .adm-bars button { grid-template-columns: 56% 1fr 26px; }
+  .adm-drops .adm-records { grid-template-columns: minmax(0, 1fr); }
+  .adm-drops .adm-records button {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 12px;
+  }
+  .adm-records img { grid-row: 1 / 3; margin: 0; }
+  .adm-records b { margin: 0; }
+  .adm-records span { grid-column: 3; grid-row: 1 / 3; }
+  :is(.adm-filters, .campaign-grid) .adm-select select { padding-inline: 9px 28px; }
+  :is(.adm-filters, .campaign-grid) .adm-select svg { right: 7px; }
+  .adm-category-filtered .adm-select:is(:first-child, :last-child) { grid-column: 1 / -1; }
+  .campaign-add { flex-direction: column; }
+  .campaign-add .adm-select { flex: auto; }
+}
 @media (max-width: 400px) {
   .studio-panel, .campaign-lineup, .campaign-editor { padding: 14px; }
   .inventory-panel { grid-template-columns: 82px 1fr; }
@@ -330,8 +356,8 @@
   .campaign-nav { gap: 3px; }
   .adm-shell .adm-heading .adm-tools { gap: 8px; }
   .adm-shell .adm-heading .adm-btn { padding-inline: 10px; }
-  .adm-shell .adm-heading .adm-tools .adm-more, .adm-tools .adm-danger { font-size: .77rem; }
-  .adm-shell .adm-tools .adm-more svg, .adm-tools .adm-danger svg { display: none; }
+  .trend { margin-inline: -6px; }
+  .trend > :is(.adm-section-title, .adm-sub) { margin-inline: 6px; }
 }
 .adm .order-views { width: fit-content; background: #ebeaf1; margin-bottom: 20px; }
 .adm .order-views button { min-height: 42px; padding-inline: 18px; }
@@ -351,7 +377,7 @@
 @media (max-width: 700px) {
   .adm .audit-row { grid-template-columns: 38px minmax(0, 1fr) auto; gap: 7px; font-size: .84rem; }
   .audit-row small { font-size: .74rem; }
-  .audit-row span:nth-child(3) { grid-row: 2; grid-column: 2 / -1; }
+  .audit-row span:nth-child(3) { grid-row: 2; grid-column: 2 / -1; text-wrap: balance; }
   .audit-row svg { display: none; }
   .audit-row .adm-chip { font-size: .76rem; }
 }

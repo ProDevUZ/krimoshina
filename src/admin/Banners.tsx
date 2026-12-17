@@ -89,7 +89,7 @@ export function Banners({ catalog, controls, save }: {
         <div className="campaign-add">
           <SelectField value={add} onChange={choose} label="Product to feature" disabled={list.length >= 12}>
             <option value="">Select a product</option>
-            {available.map((p) => <option key={p.id} value={p.id}>{p.artist} — {p.name}</option>)}
+            {available.map((p) => <option key={p.id} value={p.id}>{p.artist} · {p.name}</option>)}
           </SelectField>
           <button className="adm-btn" disabled={!add || list.length >= 12} onClick={() => {
             const p = products.get(add)!
@@ -136,7 +136,7 @@ export function Banners({ catalog, controls, save }: {
               edit({ productId: id, title: p.name.slice(0, 45), tag: '' })
               choose('')
             }}>
-              {[product, ...available].map((p) => <option key={p.id} value={p.id}>{p.artist} — {p.name}</option>)}
+              {[product, ...available].map((p) => <option key={p.id} value={p.id}>{p.artist} · {p.name}</option>)}
             </SelectField>
           </label>
           <label>Banner title<input required maxLength={45} value={current.title} onChange={(e) => edit({ title: e.target.value })} /></label>

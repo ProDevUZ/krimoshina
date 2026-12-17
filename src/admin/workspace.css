@@ -229,11 +229,16 @@
   .adm-metrics { grid-template-columns: 1fr 1.2fr; padding-block: 17px; gap: 20px 0; margin-bottom: 18px; }
   .adm-metrics > :nth-child(3) { border: 0; padding-left: 0; }
   .adm-metrics > :is(button, div) { font-size: .875rem; }
-  .adm-records { display: flex; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 0 8px; }
-  .adm-records button { flex: 0 0 min(35%, 145px); scroll-snap-align: start; }
+  .adm-records { grid-template-columns: repeat(auto-fit, minmax(116px, 1fr)); }
+  .adm-records :is(b, small), .adm-bars span, .adm-placement :is(b, small),
+  .adm-contacts summary b, .adm-summary-row span :is(b, small) {
+    white-space: normal;
+    overflow: visible;
+  }
   .adm-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .adm-batch { gap: 6px 10px; }
-  .adm-batch .adm-select { max-width: 48%; }
+  .adm-dates .adm-select { max-width: 48%; }
+  .adm-batch:not(.adm-dates) .adm-select { flex: 1 0 100%; }
   .adm-dates label { flex-direction: column; align-items: flex-start; flex: 1; min-width: 125px; }
   .adm-dates input { width: 100%; min-width: 0; }
   .adm-contacts summary, .adm .adm-summary-row { gap: 8px; font-size: .86rem; }
@@ -245,7 +250,9 @@
 @media (max-width: 420px) {
   .adm-select-row { grid-template-columns: 28px minmax(0, 1fr); }
   .adm-batch .adm-select select { padding-left: 8px; }
-  .adm-categories .adm-select { flex-basis: 68px; }
+  .adm-categories .adm-select { flex-basis: 72px; }
+  .adm-categories .adm-select select { padding-inline: 10px 30px; }
+  .adm-categories .adm-select svg { right: 8px; }
   .adm-categories .adm-actions { gap: 6px; }
   .adm-placement { gap: 1px; }
   .adm-quick { gap: 6px; }

@@ -78,7 +78,7 @@ function PhotoInput({ photos, change }: { photos: Photo[]; change: (photos: Phot
       {photos.length < 6 && (
         <label className="adm-upload">
           <ImagePlus size={18} />
-          image Add
+          Add image
           <input
             type="file"
             accept="image/png,image/jpeg,image/webp"

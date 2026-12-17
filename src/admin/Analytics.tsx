@@ -42,9 +42,20 @@ export function Trend({ rows, seeDay }: { rows: Period['rows']; seeDay: (date: s
   const end = rows.at(-1)?.date
   const savedScroll = useRef<number | undefined>(history.state?.report?.scroll)
   useLayoutEffect(() => {
-    if (scroll.current) scroll.current.scrollLeft = savedScroll.current ?? scroll.current.scrollWidth
+    const viewport = scroll.current
+    if (!viewport) return
+    // Fit a whole number of dates, including the wider currency labels.
+    const fitDays = () => {
+      const visible = Math.max(1, Math.floor(viewport.clientWidth / width))
+      viewport.style.setProperty('--trend-width', Math.max(100, rows.length * 100 / visible) + '%')
+    }
+    fitDays()
+    viewport.scrollLeft = savedScroll.current ?? viewport.scrollWidth
     savedScroll.current = undefined
-  }, [end, rows.length, metric])
+    const observer = new ResizeObserver(fitDays)
+    observer.observe(viewport)
+    return () => observer.disconnect()
+  }, [end, rows.length, metric, width])
   return <section className="trend">
     <div className="adm-section-title">
       <h2>Daily trend</h2>

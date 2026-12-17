@@ -1,9 +1,10 @@
+import legacy from '../server/archive/demo-100.json' with { type: 'json' }
 import catalog from '../server/seed.json' with { type: 'json' }
 import { check } from '../server/errors.mjs'
 import { createWorker } from './index.js'
 import { hash, json, read } from './http.js'
 
-const media = Object.fromEntries(catalog.products.flatMap((p) => p.images.map((src) => [src, true])))
+const media = Object.fromEntries([...legacy.products, ...catalog.products].flatMap((p) => p.images.map((src) => [src, true])))
 const cookie = '__Host-onbeat'
 const lifetime = 8 * 60 * 60
 

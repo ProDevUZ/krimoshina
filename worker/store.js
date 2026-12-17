@@ -1,3 +1,4 @@
+import { canUpgrade } from '../server/catalog-upgrade.mjs'
 import { inheritCovers, upgradeSeedCovers, variantCover } from '../src/variantCover.ts'
 import { check } from '../server/errors.mjs'
 import { applyStock, checkStock, inventoryChange, reserve } from '../src/inventory.ts'
@@ -28,6 +29,20 @@ export async function load(db, seed) {
       .run()
     row = await select()
   }
+  const catalog = normalize(JSON.parse(row.payload), seed)
+  if (!canUpgrade(catalog, seed)) return { revision: row.revision, catalog }
+
+  // Keep an exact D1 backup under a reserved ID. The compare-and-swap and
+  // backup commit together, so concurrent first requests cannot lose edits.
+  await db.batch([
+    db.prepare(`INSERT INTO catalog(id,revision,payload)
+      SELECT -20261218,revision,payload FROM catalog WHERE id=1 AND revision=?
+      ON CONFLICT(id) DO NOTHING`).bind(row.revision),
+    db.prepare(`UPDATE catalog SET payload=?, revision=revision+1 WHERE id=1 AND revision=?
+      AND EXISTS (SELECT 1 FROM catalog b WHERE b.id=-20261218 AND b.payload=catalog.payload)`)
+      .bind(JSON.stringify(seed), row.revision),
+  ])
+  row = await select()
   return { revision: row.revision, catalog: normalize(JSON.parse(row.payload), seed) }
 }
 
@@ -132,7 +147,8 @@ export async function createOrder(db, seed, body) {
   const receipt = (row) => {
     check(row, '상품 정보가 변경되었습니다. 장바구니를 확인해 주세요.', 409)
     check(row.fingerprint === fingerprint, '주문 내용이 변경되었습니다. 새로 주문해 주세요.', 409)
-    return { id: row.ref, total: JSON.parse(row.snapshot).total }
+    const saved = JSON.parse(row.snapshot)
+    return { id: row.ref, total: saved.total ?? saved.subtotal }
   }
   const prior = await lookup()
   if (prior) return receipt(prior)

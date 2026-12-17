@@ -1,3 +1,4 @@
+import { releaseFields } from '../src/release.ts'
 import { stockField } from '../src/inventory.ts'
 import { validCoverIndexes } from '../src/variantCover.ts'
 import { check } from './errors.mjs'
@@ -53,6 +54,7 @@ export function productInput(body, id) {
     visible,
     available,
     ...stockField(body.stock),
+    ...releaseFields(body),
   }
 }
 

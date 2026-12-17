@@ -99,8 +99,9 @@ export function Showcase() {
   }
   return (
     <section
-      className={'showcase ' + current.art}
-      aria-label="추천 앨범"
+      className={'showcase ' + current.art + (current.useCover ? ' release-hero' : '')}
+      data-release={current.id}
+      aria-label="추천 상품"
       onTouchStart={(e) => {
         const { clientX, clientY } = e.touches[0]
         touch.current = [clientX, clientY]
@@ -112,7 +113,13 @@ export function Showcase() {
         if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.6) change(dx < 0 ? 1 : -1)
       }}
     >
-      <picture key={current.id}>
+      {current.useCover ? (
+        <div className="release-covers" key={current.id}>
+          {current.pairedCover && <img src={current.pairedCover} alt="" className="second-cover" />}
+          <img src={current.cover} fetchPriority="high" alt={current.artist + ' — ' + current.name} />
+          <Spark />
+        </div>
+      ) : <picture key={current.id}>
         {current.mobile && <source media="(max-width:700px)" srcSet={current.mobile} />}
         <img
           className="cover-photo"
@@ -120,7 +127,7 @@ export function Showcase() {
           src={current.image}
           alt={current.artist + ' — ' + current.name}
         />
-      </picture>
+      </picture>}
       <div className="stage wrap">
         <div key={'art-' + current.id} className="artwork" aria-live="polite">
           <div className="artist-line">

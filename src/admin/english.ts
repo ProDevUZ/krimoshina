@@ -12,6 +12,9 @@ export function categoryLabel(name: string) {
 
 // The storefront, offline preview and admin share Korean API responses.
 const errors = new Map([
+  ['상품 에디션을 확인해 주세요.', 'Use up to 32 characters for the edition.'],
+  ['발매일을 확인해 주세요.', 'Enter a valid release date.'],
+  ['주문 확인 후 처리할 수 있습니다.', 'Confirm availability before completing an order.'],
   ['아이디 또는 비밀번호를 확인해 주세요.', 'Incorrect username or password.'],
   ['관리자 로그인이 필요합니다.', 'Please sign in to continue.'],
   ['ChatGPT 로그인이 필요합니다.', 'Sign in to ChatGPT to continue.'],

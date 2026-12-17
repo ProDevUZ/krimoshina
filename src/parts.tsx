@@ -72,6 +72,7 @@ export function ProductGrid({ items }: { items: Product[] }) {
               <h3>{p.name}</h3>
               <div className="card-price">
                 <strong>{won(p.price)}</strong>
+                {!p.options.length && p.edition && !p.name.includes(p.edition) && <span className="format-tag">{p.edition}</span>}
                 {p.options.length > 1 && (
                   <span>
                     {p.options.every((name) => name.endsWith('버전')) ? '버전' : '옵션'} {p.options.length}종

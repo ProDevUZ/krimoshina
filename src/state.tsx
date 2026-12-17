@@ -62,7 +62,7 @@ export function matches(p: Product, q: string) {
       .normalize('NFD')
       .replace(/[\u0300-\u036f\s-]/g, '')
       .toLowerCase()
-  return clean([p.artist, p.name, p.description].join(' ')).includes(clean(q))
+  return clean([p.artist, p.name, p.edition, p.releaseDate, p.description].join(' ')).includes(clean(q))
 }
 function useShop(catalog: Catalog) {
   const [likes, setLikes] = useState(loadLikes)

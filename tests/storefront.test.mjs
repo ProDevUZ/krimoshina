@@ -8,7 +8,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { after } from 'node:test'
 
 const root = resolve(import.meta.dirname, '..')
-const catalog = JSON.parse(readFileSync(resolve(root, 'server/seed.json'), 'utf8'))
+const catalog = JSON.parse(readFileSync(resolve(root, 'server/archive/demo-100.json'), 'utf8'))
 const directory = mkdtempSync(resolve(root, 'node_modules/.onbeat-test-'))
 after(() => rmSync(directory, { recursive: true, force: true }))
 const outfile = resolve(directory, 'storefront.mjs')
@@ -221,4 +221,22 @@ test('offline admin curates the same storefront and keeps order history private'
   assert.deepEqual(filtered.settings.bannerIds, [])
   assert.ok(!('orders' in filtered))
   await call('admin/logout', 'POST')
+})
+
+test('live collection shows source artwork, operator confirmation and edition-specific checkout', () => {
+  const live = JSON.parse(readFileSync(resolve(root, 'server/seed.json'), 'utf8'))
+  const p = live.products[0]
+  const html = render(live, '/')
+  assert.match(html, /MAXIDENT/)
+  assert.doesNotMatch(html, /Pink Rush|Inst\. Demo/)
+  assert.equal(render(live, '/catalog').match(/<article /g).length, 400)
+  assert.equal(render(live, '/catalog?category=1').match(/<article /g).length, 120)
+  const detail = render(live, '/product/' + p.id)
+  assert.match(detail, /주문 후 재고 확인/)
+  assert.match(detail, /T-CRUSH 버전/)
+  entries.clear()
+  entries.set('ONBEAT.v2.cart', JSON.stringify([{ productId: p.id, quantity: 2, price: p.price, option: p.options[1] }]))
+  const checkout = render(live, '/checkout')
+  assert(checkout.includes(p.images[1]) && checkout.includes(p.options[1]) && checkout.includes(live.settings.delivery))
+  entries.clear()
 })

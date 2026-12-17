@@ -1,3 +1,5 @@
+import { canUpgrade } from '../server/catalog-upgrade.mjs'
+import seed from '../server/seed.json' with { type: 'json' }
 import assert from 'node:assert/strict'
 import { setTimeout as wait } from 'node:timers/promises'
 
@@ -19,8 +21,22 @@ for (let attempt = 1; attempt <= 12; attempt++) {
 
 const catalog = await request('/api/catalog')
 assert.equal(catalog.status, 200)
-const { products, categories } = await catalog.json()
+const live = await catalog.json()
+const { products, categories } = live
+assert(!canUpgrade({ categories, products, settings: live.settings }, seed), 'Untouched demo catalog still active')
+
 assert.ok(Array.isArray(products) && Array.isArray(categories))
+const categoryIds = new Set(categories.map(c => c.id))
+assert.equal(new Set(products.map(p => p.id)).size, products.length)
+for (const p of products) {
+  assert(categoryIds.has(p.categoryId) && p.visible && p.images.length && p.price > 0)
+}
+const sample = products.find(p => p.images[0].startsWith('/media/releases/'))
+if (sample) {
+  const asset = await request(sample.images[0], 'HEAD')
+  assert.equal(asset.status, 200)
+  assert.match(asset.headers.get('content-type'), /^image\//)
+}
 const orders = await request('/api/admin/orders')
 assert.equal(orders.status, 401)
 console.log('Live commit %s, %d products, %d categories, anonymous orders access denied', sha, products.length, categories.length)

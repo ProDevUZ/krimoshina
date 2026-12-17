@@ -1,3 +1,4 @@
+import { transitions } from './orderFlow.ts'
 import type { Banner, Catalog, Order, OrderEvent, StoreSettings } from './types'
 import { check } from '../server/errors.mjs'
 import { defaults } from './display.ts'
@@ -110,6 +111,7 @@ export function reviseOrder(order: Order, body: Record<string, unknown>) {
   const history = order.history ?? []
   check(body.expectedVersion === undefined || body.expectedVersion === history.length,
     '다른 곳에서 주문 정보가 변경되었습니다. 새로고침해 주세요.', 409)
+  check(transitions[order.status].includes(status), '주문 확인 후 처리할 수 있습니다.', 409)
   const meta = orderMetadata(body)
   const fields = (Object.keys(meta) as OrderEvent['fields']).filter((key) => meta[key] !== (order[key] ?? ''))
   if (order.status === status && !fields.length) return order

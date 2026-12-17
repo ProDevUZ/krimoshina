@@ -1,4 +1,5 @@
 // Imported only by the standalone preview. Nothing here contacts the live store.
+import { releaseFields } from './release'
 import { inheritCovers, upgradeSeedCovers, validCoverIndexes, variantCover } from './variantCover'
 import { HttpError } from '../server/errors.mjs'
 import { applyStock, checkStock, inventoryChange, reserve, stockField } from './inventory'
@@ -150,6 +151,7 @@ function productInput(
     visible,
     available,
     ...stockField(body.stock),
+    ...releaseFields(body),
     categoryId,
     options: names,
     ...(covers !== undefined && { optionCoverIndexes: covers }),
@@ -268,7 +270,7 @@ export function installDemo(catalog: Catalog): void {
     }),
   }))
   const originals = new Map(products.map((p) => [p.id, p]))
-  const transact = repository({ products, categories: catalog.categories, orders: [] })
+  const transact = repository({ products, categories: catalog.categories, settings: catalog.settings, orders: [] })
   const image = (src: string) => files.get(src) ?? src
   const expandProduct = (p: Product) => ({ ...p, images: p.images.map(image) })
   const expandOrder = (o: Order) => ({

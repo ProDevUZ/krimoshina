@@ -32,6 +32,8 @@ export function bannerView(b: Banner, p: Product) {
   const art = r && photo && !b.image && !b.mobile ? r.art : 'custom'
   const mobile = b.mobile || (!b.image && r ? p.images.find((src) => src.endsWith('/' + r.art + '-mobile.webp')) : undefined)
   return {
+    pairedCover: !b.image && !b.mobile && art === 'custom' && p.optionCoverIndexes ? p.images[1] : undefined,
+    useCover: !b.image && !b.mobile && art === 'custom',
     id: p.id, name: b.title, tag: b.tag, artist: p.artist, cover: p.images[0], art,
     image: b.image || photo || p.images[0], mobile,
   }

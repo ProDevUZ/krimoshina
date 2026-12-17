@@ -169,6 +169,9 @@ export function Checkout({ edit }: { edit: boolean }) {
       })
       const result = await response.json()
       if (!response.ok) {
+        // A conflict is definitive. A subsequent corrected checkout must
+        // not keep retrying a token already tied to different order details.
+        if (response.status === 409 && read(key + 'attempt') === requestId) write(key + 'attempt', '')
         setStale(response.status === 409)
         fail(result.error || '주문을 접수하지 못했습니다. 잠시 후 다시 시도해 주세요.')
         return
@@ -328,7 +331,7 @@ export function Receipt() {
       <p>
         {isDemo
           ? '체험용 주문입니다. 실제로 배송되지 않습니다.'
-          : '담당자가 주문 내용을 확인한 후 연락드릴 예정입니다.'}
+          : '주문이 접수되었으며 아직 확정 전입니다.'}
       </p>
       <div>
         주문 번호 <b>{id}</b>

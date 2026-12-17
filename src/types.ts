@@ -14,6 +14,8 @@ export interface Product {
   categoryId: string
   visible: boolean
   available: boolean
+  edition?: string
+  releaseDate?: string
   stock?: number
 }
 export interface Catalog {

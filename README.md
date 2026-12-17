@@ -1,4 +1,4 @@
-# ONBEAT 2.0 · Pink Rush
+# ONBEAT · K-pop Store
 
 Koreya bozori uchun koreys tilidagi K-pop do‘koni. Xaridor albom yoki boshqa mahsulotni tanlaydi va ro‘yxatdan o‘tmasdan buyurtma qoldiradi. Operator uni admin panelida ko‘rib, mijoz bilan bog‘lanadi. Yetkazish narxi alohida kelishiladi. Sayt pul yechmaydi va karta rekvizitlarini so‘ramaydi.
 
@@ -16,20 +16,20 @@ npm start
 
 ## Admin panel
 
-[Admin panel](http://localhost:4173/admin) do‘kon bilan bir xil koreyscha interfeysdan foydalanadi. Har bir ichki sahifa uchun alohida manzil bor. Lokal operator sessiyasi 8 soat amal qiladi.
+[Admin panel](http://localhost:4173/admin) ingliz tilida ishlaydi. Har bir ichki sahifa uchun alohida manzil bor. Lokal operator sessiyasi 8 soat amal qiladi.
 
 | Bo‘lim | Vazifalar |
 | --- | --- |
-| [대시보드](http://localhost:4173/admin/dashboard) | Yangi buyurtmalar, oxirgi 7 kunlik savdo, kunlik grafiklar, sotuv holati, toifalar va vitrina. Sonlarni bosib tegishli ro‘yxatni ochish mumkin. |
-| [주문 관리](http://localhost:4173/admin/orders) | Sana, holat, jo‘natma va matn bo‘yicha izlash, saralash, CSV, jo‘natma raqami, tashuvchi va ichki izoh. **변경 이력** umumiy o‘zgarishlar tarixini ochadi. Xaridor buyurtma bergan paytdagi narx, versiya va rasm saqlanadi. |
-| [상품 관리](http://localhost:4173/admin/products) | Mahsulot yaratish, o‘zgartirish, o‘chirish, rasm yuklash va versiyalarga muqova biriktirish. Filtr natijalaridan 100 tagacha mahsulotning narxi, toifasi, ko‘rinishi va sotuv holatini birga o‘zgartirish mumkin. CSV joriy filtrga mos barcha sahifalarni qamrab oladi. |
-| [카테고리](http://localhost:4173/admin/categories) | Toifa qo‘shish, nomini va tartibini o‘zgartirish, bo‘sh toifani o‘chirish. Kamida bitta toifa qoladi. |
-| [배너 관리](http://localhost:4173/admin/banners) | 12 tagacha banner, har mahsulot uchun bittadan. Sarlavha, qo‘shimcha matn, desktop va mobil rasmlar, ko‘rinish va tartibni boshqarish. Rasm berilmasa, mavjud banner yoki mahsulot muqovasi ishlatiladi. |
-| [고객 내역](http://localhost:4173/admin/customers) | Ro‘yxatdan o‘tmasdan yuborilgan buyurtmalar telefon raqami bo‘yicha guruhlanadi. Bir raqamdan bir necha kishi foydalanishi mumkin. |
-| [판매 분석](http://localhost:4173/admin/reports) | Bugun, oxirgi 7, 30, 90 kun yoki 366 kungacha ixtiyoriy oraliq. Oldingi davr bilan solishtirish, o‘rtacha buyurtma, takroriy xaridlar, kunlik savdo va reytinglar uchun CSV. Hisob Koreya vaqti bo‘yicha buyurtma berilgan kunga bog‘liq. Summaga faqat 처리 완료 holatidagi buyurtmalar kiradi. |
-| [스토어 설정](http://localhost:4173/admin/display) | Yuqori e’lon va yetkazish matni, vitrina ko‘rinishi, New Drops boshiga 10 tagacha mahsulot joylash. |
+| [Dashboard](http://localhost:4173/admin/dashboard) | Yangi buyurtmalar, oxirgi 7 kunlik savdo, kunlik grafiklar, sotuv holati, toifalar va vitrina. Sonlarni bosib tegishli ro‘yxatni ochish mumkin. |
+| [Orders](http://localhost:4173/admin/orders) | Sana, holat, jo‘natma va matn bo‘yicha izlash, saralash, CSV, jo‘natma raqami, tashuvchi va ichki izoh. **Order history** umumiy o‘zgarishlar tarixini ochadi. Xaridor buyurtma bergan paytdagi narx, versiya va rasm saqlanadi. |
+| [Products](http://localhost:4173/admin/products) | Mahsulot yaratish, o‘zgartirish, o‘chirish, rasm yuklash va versiyalarga muqova biriktirish. Filtr natijalaridan 100 tagacha mahsulotning narxi, toifasi, ko‘rinishi va sotuv holatini birga o‘zgartirish mumkin. CSV joriy filtrga mos barcha sahifalarni qamrab oladi. |
+| [Categories](http://localhost:4173/admin/categories) | Toifa qo‘shish, nomini va tartibini o‘zgartirish, bo‘sh toifani o‘chirish. Kamida bitta toifa qoladi. |
+| [Banners](http://localhost:4173/admin/banners) | 12 tagacha banner, har mahsulot uchun bittadan. Sarlavha, qo‘shimcha matn, desktop va mobil rasmlar, ko‘rinish va tartibni boshqarish. Rasm berilmasa, mavjud banner yoki mahsulot muqovasi ishlatiladi. |
+| [Customers](http://localhost:4173/admin/customers) | Ro‘yxatdan o‘tmasdan yuborilgan buyurtmalar telefon raqami bo‘yicha guruhlanadi. Bir raqamdan bir necha kishi foydalanishi mumkin. |
+| [Analytics](http://localhost:4173/admin/reports) | Bugun, oxirgi 7, 30, 90 kun yoki 366 kungacha ixtiyoriy oraliq. Oldingi davr bilan solishtirish, o‘rtacha buyurtma, takroriy xaridlar, kunlik savdo va reytinglar uchun CSV. Hisob Koreya vaqti bo‘yicha buyurtma berilgan kunga bog‘liq. Summaga faqat Completed holatidagi buyurtmalar kiradi. |
+| [Store settings](http://localhost:4173/admin/display) | Yuqori e’lon va yetkazish matni, vitrina ko‘rinishi, New Drops boshiga 10 tagacha mahsulot joylash. |
 
-**Qoldiq.** Mahsulotda **재고 수량** maydoni bo‘sh bo‘lsa, miqdor cheklanmaydi. Son berilsa, barcha versiyalar bitta zaxiradan foydalanadi. Buyurtma qabul qilinganda miqdor kamayadi, nolga yetganda mahsulot sotuvdan va bannerlardan chiqadi. Bekor qilish avval hisobdan chiqarilgan qoldiqni qaytaradi. Bekor qilingan buyurtmani qayta ochishda zaxira tekshiriladi. **구매 가능** orqali sotuvni qo‘lda ham to‘xtatish mumkin.
+**Qoldiq.** Mahsulotda **Stock** maydoni bo‘sh bo‘lsa, miqdor cheklanmaydi. Son berilsa, barcha versiyalar bitta zaxiradan foydalanadi. Buyurtma qabul qilinganda miqdor kamayadi, nolga yetganda mahsulot sotuvdan va bannerlardan chiqadi. Bekor qilish avval hisobdan chiqarilgan qoldiqni qaytaradi. Bekor qilingan buyurtmani qayta ochishda zaxira tekshiriladi. **Available** orqali sotuvni qo‘lda ham to‘xtatish mumkin.
 
 **Buyurtmalar.** Bosh sahifa, buyurtmalar ro‘yxati, mijozlar va hisobotlar oynasi faol bo‘lganda ma’lumotlar 90 soniyada va oynaga qaytilganda yangilanadi. Har bir buyurtma tarixida qabul qilingan vaqt, holat almashishi hamda qaysi maydonlar o‘zgargani ko‘rsatiladi. Yangilanishdan avvalgi o‘zgarishlar tiklanmaydi. Tashuvchi, jo‘natma raqami va ichki izoh tashqi xizmatlarga yuborilmaydi.
 
@@ -49,32 +49,55 @@ npm start
 
 Frontendni tezkor yangilash uchun `npm run dev:api` va boshqa terminalda `npm run dev` ni ishga tushiring. Vite API so‘rovlari va rasmlarni 4173-portga uzatadi. `npm run build:client` faqat mijoz qismini yig‘adi. `npm run demo` mustaqil HTML faylini `preview/ONBEAT.html` manziliga yaratadi.
 
-## Tahlil va o‘zgarishlar
+## Katalog va manbalar
 
-Loyiha ONBEAT-Sites.zip arxivi asosida ishlab chiqilgan. Joriy kod [ProDevUZ/krimoshina](https://github.com/ProDevUZ/krimoshina/tree/main) repozitoriysining `main` branchida saqlanadi.
+[Manbalar ro‘yxati](server/sources.json) ONBEAT identifikatorini [Kpopalbums](https://www.kpopalbums.com/collections/album) relizi, rasm manzili, SHA-256 nazorat qiymati va olingan paytdagi USD narxi bilan bog‘laydi. 2026-12-18 katalogida 400 ta mahsulot, 437 ta alohida rasm bor. Bir relizning bir xil narxli muqovalari bitta mahsulot ichida tanlanadi. Umumiy surat berilgan versiyalar nomi bo‘yicha tanlanadi. Mahsulot kartasida nashr turi va reliz sanasi tahrirlanadi.
 
-| Qism | Asl nusxa | Yangi versiya |
+| Kategoriya | Demo | Hozir |
+| --- | ---: | ---: |
+| Albom | 30 | 120 |
+| Fotokarta | 15 | 60 |
+| Light stick | 8 | 32 |
+| O‘yinchoq va brelok | 10 | 40 |
+| Kiyim | 8 | 32 |
+| Jurnal va fotokitob | 8 | 32 |
+| Telefon aksessuari | 6 | 24 |
+| Vinil | 5 | 20 |
+| Season’s greetings | 5 | 20 |
+| Fanboks va kit | 5 | 20 |
+
+Birinchi narx hisobida manba narxi 1 500 KRW/USD ichki koeffitsiyent va 1,25 ustama koeffitsiyentiga ko‘paytiriladi. Natija 100 vongacha yuqoriga yaxlitlanadi. Narxlar keyin admin orqali boshqariladi. Yetkazish xarajati alohida. Manbadagi mavjudlik bir martalik kuzatuv boʻlib, do‘kon omborini aks ettirmaydi. Operator har bir so‘rovda mahsulot, variant, asl nusxaligi, yetkazish narxi va muddatini mijoz bilan tasdiqlaydi. Suratlar manba katalogidan olingan. Tijoriy foydalanish huquqlarini huquq egasi bilan aniqlashtirish kerak.
+
+### Migratsiya
+
+Yangi bazaga [joriy katalog](server/seed.json) yoziladi. Faqat [arxivdagi 100 ta mahsulot](server/archive/demo-100.json) bilan to‘liq mos, o‘zgartirilmagan demo avtomatik yangilanadi. D1 bazasida oldingi yozuv katalogning `id=-20261218` qatorida, SQLite’da `demo_backup_20261218` jadvalida saqlanadi. D1 yangilanishi va nusxa olish bitta tranzaksiyada bajariladi. Oldingi buyurtmalar o‘z narxi va suratini saqlaydi. Keyingi deploy admin tahrirlarini saqlaydi. Tiklash zarur bo‘lsa avval joriy katalog va buyurtmalarni zaxiralang, avtomatik migratsiyasiz versiyaga qayting va o‘zgarishlarni solishtiring.
+
+## Buyurtma jarayoni
+
+[Buyurtmaning BPMN 2.0 modeli](docs/order-cycle.bpmn) odatiy va xato yo‘llarini ko‘rsatadi. Mijoz ariza qoldiradi. To‘lov va tashuvchi bilan ishlash operator zimmasida.
+
+| Joriy holat | Ruxsat etilgan keyingi holatlar | Hisob |
 | --- | --- | --- |
-| Interfeys | React, TypeScript va alohida yig‘ilgan brauzer JS fayllari | React 19, qat’iy TypeScript, Vite, talab bo‘yicha yuklanadigan admin paneli |
-| Bosh sahifa | Uchta banner va to‘rt ustunli vitrina | Albom muqovasi uslubidagi to‘rtta banner, Pink Rush uchun alohida mobil surat, Web Audio bilan instrumental namuna, kategoriya filtri |
-| Buyurtma | Cloudflare Worker, D1, R2 | Oldingi D1 yozuvlarini o‘qiydigan Worker hamda alohida Node.js va SQLite serveri |
-| Ko‘rib chiqish | Statik ekranlar yoki server | Oflayn HTML ichida xaridor va admin bir xil mahalliy ma’lumot bilan ishlaydi |
+| New | Confirmed, Cancelled | Qoldiq kiritilgan bo‘lsa zaxiraga olinadi |
+| Confirmed | Completed, Cancelled | Operator mavjudlik va shartlarni kelishgan |
+| Completed | Confirmed, Cancelled | Savdoga faqat shu holatdagi summa kiradi. Tuzatishda summa qayta hisoblanadi |
+| Cancelled | New, Confirmed | Band qilingan qoldiq bir marta qaytadi. Qayta ochishda sotuv va versiya tekshiriladi |
 
-Eski sakkizta mahsulotning ID, narx, variant, holat va dastlabki rasmlari saqlandi. Yangi rasmlar galereyaga qo‘shildi. Yangi bazada LUNÉA guruhining “Pink Rush” nomli namunaviy albomi 24 800 vonga qo‘shiladi. Uydirma relizlar, fotosuratlar va Web Audio orqali yaratiladigan qisqa musiqalar taqdimot uchun. Avvaldan mavjud D1 katalogining ustiga demo yozilmaydi. Katalogni boshlang‘ich to‘ldirish uchun `server/seed.json`, dastlabki banner ro‘yxati uchun `src/display.ts` ishlatiladi.
+Har bir holatda izoh va jo‘natma rekvizitlarini alohida o‘zgartirish mumkin. Yangi so‘rovdagi narx, tanlov, jami miqdor va takroriy kalit serverda tekshiriladi. Bir xil so‘rov qayta yuborilsa avvalgi chek qaytadi. Kalit bir xil, tarkib boshqa bo‘lsa yoki operator eskirgan tarix bilan saqlasa HTTP 409 qaytadi.
 
 ## Buyurtmani sinash
 
-1. **전체 상품** ichida Blue Hour 미니 3집 albomini tanlang. **구름 버전** variantini belgilang va sonini 2 ga oshiring.
-2. **장바구니 담기** orqali savatchaga qo‘shing. Jami 45 600 von chiqishi kerak.
-3. **주문서 작성** orqali ism, telefon va manzilni to‘ldiring. Izoh ixtiyoriy. **주문 접수하기** tasdiqdan so‘ng OB- bilan boshlanadigan raqam beradi.
-4. **관리자** orqali **주문 관리** bo‘limiga kiring. Raqam, variant va summani solishtiring. Holatni o‘zgartirib saqlang.
-5. **상품 관리** orqali mahsulotning narxi, variantlari, rasmlari yoki sotuv holatini yangilang. **카테고리** bo‘limida kategoriya qo‘shish va tartibni almashtirish mumkin.
+1. **MAXIDENT** albomini oching, **T-CRUSH 버전** ni tanlang va sonini 2 ga oshiring.
+2. **장바구니 담기** orqali savatga qo‘shing. Dastlabki narxda 51 600 von chiqadi.
+3. **주문서 작성** orqali test ma’lumotlarini kiriting. **주문 접수하기** bosilgach buyurtma raqami chiqadi.
+4. Admin → Orders orqali raqam, rasm, versiya va summani tekshiring. **Confirmed** va keyin **Completed** holatlarini saqlang. Analytics’da summani tekshiring.
+5. Sinov bazasida **Cancelled** ga o‘tkazing. Savdo summasi qayta hisoblanishi, buyurtma tarixi saqlanishi kerak.
 
 ## Cloudflare Workers orqali ishlayotgan do‘kon
 
 [ONBEAT](https://onbeat.oybekbakhodirov4.workers.dev/) · [Katalog](https://onbeat.oybekbakhodirov4.workers.dev/catalog) · [Admin](https://onbeat.oybekbakhodirov4.workers.dev/admin)
 
-`wrangler.jsonc` faylida `onbeat` Worker, `onbeat-db` D1 bazasi va `onbeat-media` R2 Standard ombori bog‘langan. Cloudflare uchun `worker/cloudflare.js` ishlaydi. Frontend va boshlang‘ich katalog rasmlari `dist-cloudflare/` orqali tarqatiladi. Admin yuklagan rasmlar yopiq R2 omboriga yoziladi. Worker do‘konda ko‘rinmaydigan rasmlarni faqat administrator sessiyasi bilan qaytaradi. Birinchi ishga tushishda bo‘sh baza 100 ta mahsulot va 10 ta toifa bilan to‘ldiriladi. Keyingi deploylar D1 katalogidagi tahrirlarni saqlaydi.
+`wrangler.jsonc` faylida `onbeat` Worker, `onbeat-db` D1 bazasi va `onbeat-media` R2 Standard ombori bog‘langan. Cloudflare uchun `worker/cloudflare.js` ishlaydi. Frontend va boshlang‘ich katalog rasmlari `dist-cloudflare/` orqali tarqatiladi. Admin yuklagan rasmlar yopiq R2 omboriga yoziladi. Worker do‘konda ko‘rinmaydigan rasmlarni faqat administrator sessiyasi bilan qaytaradi. Birinchi ishga tushishda bo‘sh baza 400 ta mahsulot va 10 ta toifa bilan to‘ldiriladi. Keyingi deploylar D1 katalogidagi tahrirlarni saqlaydi.
 
 ### GitHub orqali avtomatik deploy
 
@@ -100,7 +123,7 @@ npm run deploy:cloudflare
 npx wrangler logout
 ```
 
-`npm run build:cloudflare` va `npx wrangler deploy --dry-run` fayllarni internetga chiqarmasdan tekshiradi. Qo‘lda yangilashdan so‘ng `/api/catalog`, `/catalog`, `/product/9` va `/admin` sahifalarini tekshiring. `/api/admin/orders` sessiyasiz 401 qaytarishi kerak.
+`npm run build:cloudflare` va `npx wrangler deploy --dry-run` fayllarni internetga chiqarmasdan tekshiradi. Qo‘lda yangilashdan so‘ng `/api/catalog`, `/catalog`, `/product/ka-7792071082239` va `/admin` sahifalarini tekshiring. `/api/admin/orders` sessiyasiz 401 qaytarishi kerak.
 
 ### Kirish va saqlash
 

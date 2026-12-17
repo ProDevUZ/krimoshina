@@ -15,9 +15,10 @@ function EditionPicker({ item, option, select }: {
   select: (name: string) => void
 }) {
   const illustrated = item.options.some((name) => variantCover(item, name))
+  const versions = illustrated || item.options.every((name) => name.endsWith('버전'))
   return (
     <fieldset className="edition-picker">
-      <legend>{illustrated ? '버전 선택' : '옵션 선택'}</legend>
+      <legend>{versions ? '버전 선택' : '옵션 선택'}</legend>
       <div className={illustrated ? 'edition-list illustrated' : 'edition-list'}>
         {item.options.map((name) => {
           const cover = variantCover(item, name)
@@ -47,14 +48,15 @@ export function ProductDetail({ item: p, initialVersion }: { item: Product; init
   const [sheetOpen, setSheetOpen] = useState(false)
   const sheet = useRef<HTMLDialogElement>(null)
   const related = products
-    .filter((x) => x.id !== p.id && (x.categoryId === p.categoryId || x.artist === p.artist))
+    .filter((x) => x.id !== p.id && x.available && (x.categoryId === p.categoryId || x.artist === p.artist))
+    .sort((a, b) => Number(b.artist === p.artist) - Number(a.artist === p.artist))
     .slice(0, 5)
   const photoSrc = p.images[photo]
   const photoVersion = variantCover(p, option) === photoSrc
     ? option
     : p.options.find((name) => variantCover(p, name) === photoSrc)
   const illustrated = p.options.some((name) => variantCover(p, name))
-  const chooseLabel = illustrated ? '버전 선택' : '옵션 선택'
+  const chooseLabel = illustrated || p.options.every((name) => name.endsWith('버전')) ? '버전 선택' : '옵션 선택'
   const total = won(p.price * quantity)
 
   useEffect(() => {
@@ -113,10 +115,10 @@ export function ProductDetail({ item: p, initialVersion }: { item: Product; init
             {photoVersion && <figcaption className="cover-caption"><Spark />{photoVersion}</figcaption>}
             {p.images.length > 1 && (
               <>
-                <button aria-label="이전 이미지" onClick={() => view((photo + p.images.length - 1) % p.images.length)}>
+                <button aria-label="이전 이미지" onClick={() => showPhoto((photo + p.images.length - 1) % p.images.length)}>
                   <ChevronLeft />
                 </button>
-                <button aria-label="다음 이미지" onClick={() => view((photo + 1) % p.images.length)}>
+                <button aria-label="다음 이미지" onClick={() => showPhoto((photo + 1) % p.images.length)}>
                   <ChevronRight />
                 </button>
               </>
@@ -141,8 +143,14 @@ export function ProductDetail({ item: p, initialVersion }: { item: Product; init
           <h1>{p.name}</h1>
           <div className="release-price">
             <strong className="unit-price">{won(p.price)}</strong>
-            <span>{p.available ? p.stock === undefined ? '구매 가능' : '재고 ' + p.stock + '개' : '품절'}</span>
+            <span>{p.available ? p.stock === undefined ? '주문 후 재고 확인' : '재고 ' + p.stock + '개' : '품절'}</span>
           </div>
+          {(p.edition || p.releaseDate) && (
+            <div className="release-spec">
+              {p.edition && <b>{p.edition}</b>}
+              {p.releaseDate && <time dateTime={p.releaseDate}>{p.releaseDate.replaceAll('-', '.')} 발매</time>}
+            </div>
+          )}
           <p className="story">{p.description}</p>
           {(p.options.length > 0 || p.available) && (
             <div className="buy-options">

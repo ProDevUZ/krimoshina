@@ -40,7 +40,9 @@ export function inventoryChange(products: Product[], order: Order, status: Order
   if (status === 'cancelled' && order.status !== 'cancelled')
     return reserve(products, order.items, order.reserved ?? [])
   if (status !== 'cancelled' && order.status === 'cancelled') {
-    check(order.items.every((item) => products.some((p) => p.id === item.productId && p.available)),
+    check(order.items.every((item) => products.some((p) =>
+      p.id === item.productId && p.visible && selling(p) &&
+      (p.options.length ? p.options.includes(item.option) : !item.option))),
       '판매가 종료된 상품은 주문을 복원할 수 없습니다.', 409)
     return reserve(products, order.items)
   }

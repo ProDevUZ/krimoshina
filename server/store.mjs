@@ -1,3 +1,4 @@
+import { canUpgrade } from './catalog-upgrade.mjs'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -52,7 +53,19 @@ export function openStore(directory, seedPath) {
   `)
   transaction(db, () => {
     const seed = JSON.parse(readFileSync(seedPath, 'utf8'))
-    if (db.prepare('SELECT id FROM categories LIMIT 1').get()) {
+    const existing = db.prepare('SELECT id, name FROM categories ORDER BY position').all()
+    if (existing.length && seed.products.length === 400 && !db.prepare('SELECT id FROM store_settings').get()) {
+      const products = db.prepare('SELECT body FROM products ORDER BY rowid DESC').all().map(r => JSON.parse(r.body))
+      if (canUpgrade({ categories: existing, products }, seed)) {
+        db.exec('CREATE TABLE IF NOT EXISTS demo_backup_20261218 AS SELECT * FROM products ORDER BY rowid')
+        db.exec('DELETE FROM products')
+        const insert = db.prepare('INSERT INTO products(id,body) VALUES (?,?)')
+        for (const p of seed.products.toReversed()) insert.run(p.id, JSON.stringify(p))
+        if (seed.settings) db.prepare('INSERT INTO store_settings(id,body) VALUES(1,?)').run(JSON.stringify(seed.settings))
+        return
+      }
+    }
+    if (existing.length) {
       const select = db.prepare('SELECT body FROM products WHERE id = ?')
       const update = db.prepare('UPDATE products SET body = ? WHERE id = ?')
       for (const source of seed.products.filter((p) => p.optionCoverIndexes)) {
@@ -66,6 +79,7 @@ export function openStore(directory, seedPath) {
     }
     const category = db.prepare('INSERT INTO categories(id, name, position) VALUES (?,?,?)')
     const product = db.prepare('INSERT INTO products(id, body) VALUES (?,?)')
+    if (seed.settings) db.prepare('INSERT INTO store_settings(id,body) VALUES(1,?)').run(JSON.stringify(seed.settings))
     seed.categories.forEach(({ id, name }, i) => category.run(id, name, i))
     seed.products.reverse().forEach((p) => product.run(p.id, JSON.stringify(p)))
   })

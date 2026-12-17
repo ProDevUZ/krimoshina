@@ -170,6 +170,8 @@ export function ProductEditor({
           price: Number(read('price')),
           stock: read('stock') ? Number(read('stock')) : null,
           expectedStock: product?.stock ?? null,
+          edition: read('edition'),
+          releaseDate: read('releaseDate'),
           description: read('description'),
           options,
           optionCoverIndexes,
@@ -220,6 +222,14 @@ export function ProductEditor({
                 required
                 defaultValue={product?.price}
               />
+            </label>
+          </div>
+          <div className="adm-pair">
+            <label>Edition or format
+              <input name="edition" maxLength={32} defaultValue={product?.edition} />
+            </label>
+            <label>Release date
+              <input name="releaseDate" type="date" defaultValue={product?.releaseDate} />
             </label>
           </div>
           <label>
@@ -275,9 +285,9 @@ export function ProductEditor({
             <div className="adm-fields stock-field">
               <label>Stock quantity
                 <input type="number" name="stock" min="0" max="999999999" step="1" inputMode="numeric"
-                  defaultValue={product?.stock} placeholder="Unlimited" />
+                  defaultValue={product?.stock} placeholder="Confirm availability" />
               </label>
-              <p className="adm-sub">All versions share stock. Orders reduce it and cancellations restore it. Products sell out automatically at zero.</p>
+              <p className="adm-sub">Leave blank for operator confirmation. All versions share stock. Orders reduce it and cancellations restore it. Products sell out automatically at zero.</p>
             </div>
             <label className="adm-toggle">
               Visible in store

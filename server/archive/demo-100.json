@@ -1,0 +1,1522 @@
+{
+  "categories": [
+    {
+      "id": "1",
+      "name": "앨범"
+    },
+    {
+      "id": "3",
+      "name": "포토카드"
+    },
+    {
+      "id": "5",
+      "name": "응원봉"
+    },
+    {
+      "id": "2",
+      "name": "인형·키링"
+    },
+    {
+      "id": "6",
+      "name": "의류"
+    },
+    {
+      "id": "4",
+      "name": "매거진·포토북"
+    },
+    {
+      "id": "7",
+      "name": "폰 액세서리"
+    },
+    {
+      "id": "8",
+      "name": "바이닐 LP"
+    },
+    {
+      "id": "9",
+      "name": "시즌그리팅"
+    },
+    {
+      "id": "10",
+      "name": "팬박스"
+    }
+  ],
+  "products": [
+    {
+      "id": "9",
+      "name": "Pink Rush 미니 4집",
+      "artist": "LUNÉA",
+      "categoryId": "1",
+      "visible": true,
+      "available": true,
+      "description": "루네아의 네 번째 미니 앨범 Pink Rush. 핑크빛 하늘을 배경으로 촬영한 포토북과 CD, 멤버별 포토카드 1장, 스타 스티커를 담았어요.",
+      "price": 24800,
+      "options": [
+        "핑크 버전",
+        "크롬 버전"
+      ],
+      "images": [
+        "/media/cover9.webp",
+        "/media/rush.webp",
+        "/media/rush-mobile.webp",
+        "/media/pink-rush-chrome.webp"
+      ],
+      "optionCoverIndexes": {
+        "핑크 버전": 0,
+        "크롬 버전": 3
+      }
+    },
+    {
+      "id": "84",
+      "name": "Blue Hour 스카이 LP",
+      "artist": "LUNÉA",
+      "categoryId": "8",
+      "visible": true,
+      "available": true,
+      "description": "구름과 수평선이 이어지는 재킷에 하늘색 바이닐을 매치했습니다. 미니 3집 전곡과 해변에서 촬영한 포스터 한 장을 만날 수 있어요.",
+      "price": 45900,
+      "options": [],
+      "images": [
+        "/media/drops/84.avif"
+      ]
+    },
+    {
+      "id": "37",
+      "name": "바닐라 캣 키링",
+      "artist": "MIMI",
+      "categoryId": "2",
+      "visible": true,
+      "available": true,
+      "description": "하늘색 리본을 맨 크림빛 고양이가 한쪽 눈을 찡긋합니다. 금속 고리를 열어 에코백 손잡이에 간편하게 달 수 있어요.",
+      "price": 15900,
+      "options": [],
+      "images": [
+        "/media/drops/37.avif"
+      ]
+    },
+    {
+      "id": "65",
+      "name": "라이더 포토카드",
+      "artist": "AXIS",
+      "categoryId": "3",
+      "visible": true,
+      "available": true,
+      "description": "애시 헤어와 검은 라이더 재킷을 매치한 두 멤버의 사진입니다. 무대 전 대기실에서 찍은 클로즈업 2장을 담았어요.",
+      "price": 9500,
+      "options": [],
+      "images": [
+        "/media/drops/65.avif"
+      ]
+    },
+    {
+      "id": "49",
+      "name": "플러터 응원봉",
+      "artist": "VELA",
+      "categoryId": "5",
+      "visible": true,
+      "available": true,
+      "description": "나비 날개의 섬세한 선을 투명 돔 안에 새겨 넣은 응원봉입니다. 연보랏빛 손잡이와 은은하게 반짝이는 날개가 한 쌍을 이룹니다.",
+      "price": 48900,
+      "options": [],
+      "images": [
+        "/media/drops/49.avif"
+      ]
+    },
+    {
+      "id": "59",
+      "name": "민트 바시티 재킷",
+      "artist": "SÉLA",
+      "categoryId": "6",
+      "visible": true,
+      "available": true,
+      "description": "세이지 민트 몸판에 크림색 소매를 조합한 스타디움 재킷입니다. 배색 시보리와 앞면 스냅 단추, 사선 주머니 두 개로 완성했어요.",
+      "price": 89000,
+      "options": [
+        "S",
+        "M",
+        "L"
+      ],
+      "images": [
+        "/media/drops/59.avif"
+      ]
+    },
+    {
+      "id": "79",
+      "name": "Coast 서머 포토북",
+      "artist": "LUNÉA",
+      "categoryId": "4",
+      "visible": true,
+      "available": true,
+      "description": "해변에 모인 루네아 네 멤버의 여름 기록입니다. 데님을 맞춰 입은 단체 화보와 멤버들이 직접 찍은 바닷가 스냅을 양장본으로 엮었습니다.",
+      "price": 36500,
+      "options": [],
+      "images": [
+        "/media/drops/79.avif"
+      ]
+    },
+    {
+      "id": "91",
+      "name": "2027 핑크 스카이 시즌그리팅",
+      "artist": "LUNÉA",
+      "categoryId": "9",
+      "visible": true,
+      "available": true,
+      "description": "핑크빛 하늘에 은빛 별을 더한 루네아의 2027년 세트입니다. 탁상 달력과 별무늬 노트, 노을을 담은 엽서 3장을 준비했어요.",
+      "price": 42500,
+      "options": [],
+      "images": [
+        "/media/drops/91.avif"
+      ]
+    },
+    {
+      "id": "53",
+      "name": "체리 클리어 폰케이스",
+      "artist": "YUNA",
+      "categoryId": "7",
+      "visible": true,
+      "available": true,
+      "description": "빨간 체리 한 쌍을 입체적으로 얹은 투명 케이스입니다. 휴대폰 본체 색이 비치며 카메라 부분이 열려 있어요. 기종을 선택해 주세요.",
+      "price": 18900,
+      "options": [
+        "iPhone 15 Pro",
+        "iPhone 16 Pro",
+        "iPhone 17 Pro"
+      ],
+      "images": [
+        "/media/drops/53.avif"
+      ]
+    },
+    {
+      "id": "100",
+      "name": "Sunny 데이지 팬박스",
+      "artist": "DAZE",
+      "categoryId": "10",
+      "visible": true,
+      "available": true,
+      "description": "웃는 데이지 배지와 꽃무늬 양말, 스티커 시트, 작은 타월을 민트색 상자에 모았습니다. Sunny의 노란 꽃을 일상에서 만나 보세요.",
+      "price": 45000,
+      "options": [],
+      "images": [
+        "/media/drops/100.avif"
+      ]
+    },
+    {
+      "id": "2",
+      "name": "VOLT 정규 2집",
+      "categoryId": "1",
+      "visible": true,
+      "artist": "AXIS",
+      "price": 25900,
+      "description": "금속의 질감과 강렬한 사운드가 만나는 액시스의 두 번째 정규 앨범. 하드커버 포토북과 CD, 가사집으로 구성했습니다.",
+      "options": [
+        "블랙 버전",
+        "실버 버전"
+      ],
+      "available": true,
+      "images": [
+        "/media/cover2.webp",
+        "/media/p2.webp",
+        "/media/volt.webp",
+        "/media/d2.webp",
+        "/media/volt-silver.webp"
+      ],
+      "optionCoverIndexes": {
+        "블랙 버전": 0,
+        "실버 버전": 4
+      }
+    },
+    {
+      "id": "64",
+      "name": "핑크 러시 스테이지 포토카드",
+      "artist": "LUNÉA",
+      "categoryId": "3",
+      "visible": true,
+      "available": true,
+      "description": "핑크 무대 의상과 반짝이는 이어 모니터까지 담은 셀카 2장입니다. 윙크와 손키스 포즈를 한 장씩 구성했어요.",
+      "price": 8900,
+      "options": [],
+      "images": [
+        "/media/drops/64.avif"
+      ]
+    },
+    {
+      "id": "3",
+      "name": "미미 버니 인형 키링",
+      "categoryId": "2",
+      "visible": true,
+      "artist": "MIMI",
+      "price": 16500,
+      "description": "보송한 분홍빛 토끼 인형에 새틴 리본과 하트 장식을 더했어요. 볼 체인으로 가방이나 파우치에 달 수 있습니다.",
+      "options": [],
+      "available": true,
+      "images": [
+        "/media/cover3.webp",
+        "/media/p3.webp",
+        "/media/d3.webp"
+      ]
+    },
+    {
+      "id": "46",
+      "name": "하트 빔 응원봉",
+      "artist": "LUNÉA",
+      "categoryId": "5",
+      "visible": true,
+      "available": true,
+      "description": "투명한 구 안의 분홍 하트가 빛을 여러 방향으로 반사합니다. 흰색 손잡이에 작은 마름모 무늬를 넣어 손에 닿는 질감을 살렸어요.",
+      "price": 45900,
+      "options": [],
+      "images": [
+        "/media/drops/46.avif"
+      ]
+    },
+    {
+      "id": "10",
+      "name": "Dew 미니 1집",
+      "artist": "SÉLA",
+      "categoryId": "1",
+      "visible": true,
+      "available": true,
+      "description": "물방울이 맺힌 민트색 커버를 열면 새벽 정원에서 촬영한 48쪽 포토북이 펼쳐집니다. 어쿠스틱 팝 다섯 곡이 담긴 CD와 투명 북마크를 함께 넣었어요.",
+      "price": 21900,
+      "options": [],
+      "images": [
+        "/media/drops/10.avif"
+      ]
+    },
+    {
+      "id": "1",
+      "name": "Blue Hour 미니 3집",
+      "categoryId": "1",
+      "visible": true,
+      "artist": "LUNÉA",
+      "price": 22800,
+      "description": "푸른 하늘 아래 네 멤버의 여름을 담은 루네아의 세 번째 미니 앨범입니다. 포토북과 CD, 포토카드 1장이 함께 들어 있어요.",
+      "options": [
+        "하늘 버전",
+        "구름 버전"
+      ],
+      "available": true,
+      "images": [
+        "/media/cover1.webp",
+        "/media/p1.webp",
+        "/media/sky.webp",
+        "/media/d1.webp"
+      ],
+      "optionCoverIndexes": {
+        "하늘 버전": 0,
+        "구름 버전": 1
+      }
+    },
+    {
+      "id": "98",
+      "name": "문라이트 팬박스",
+      "artist": "NIVAL",
+      "categoryId": "10",
+      "visible": true,
+      "available": true,
+      "description": "별이 달린 초승달 목걸이와 달빛이 비치는 바다 엽서를 모았습니다. 목걸이는 부드러운 하늘색 파우치에 보관할 수 있어요.",
+      "price": 44500,
+      "options": [],
+      "images": [
+        "/media/drops/98.avif"
+      ]
+    },
+    {
+      "id": "61",
+      "name": "웨이브 맨투맨",
+      "artist": "RILL",
+      "categoryId": "6",
+      "visible": true,
+      "available": true,
+      "description": "크림색 스웨트셔츠에 코발트빛 파도를 수놓았습니다. 목선과 소매에 골지 시보리를 덧댄 긴팔 라운드 맨투맨입니다.",
+      "price": 49500,
+      "options": [
+        "S",
+        "M",
+        "L"
+      ],
+      "images": [
+        "/media/drops/61.avif"
+      ]
+    },
+    {
+      "id": "88",
+      "name": "City 나이트 포토북",
+      "artist": "NOAH",
+      "categoryId": "4",
+      "visible": true,
+      "available": true,
+      "description": "네온사인 아래에서 시작해 불이 꺼진 거리에서 끝나는 노아의 야간 화보입니다. 촬영 장소마다 짧은 일기를 곁들인 양장 사진집이에요.",
+      "price": 34900,
+      "options": [],
+      "images": [
+        "/media/drops/88.avif"
+      ]
+    },
+    {
+      "id": "16",
+      "name": "Sunny 싱글 앨범",
+      "artist": "DAZE",
+      "categoryId": "1",
+      "visible": true,
+      "available": true,
+      "description": "웃는 노란 꽃이 활짝 핀 여름 싱글입니다. CD와 피크닉 콘셉트 미니 포스터, 데이지 모양 스티커를 함께 구성했어요.",
+      "price": 16900,
+      "options": [],
+      "images": [
+        "/media/drops/16.avif"
+      ]
+    },
+    {
+      "id": "5",
+      "name": "Blue Hour 포토카드 세트",
+      "categoryId": "3",
+      "visible": true,
+      "artist": "LUNÉA",
+      "price": 12000,
+      "description": "루네아 멤버 네 명의 여름을 담은 포토카드 4장 세트입니다. 모서리가 둥글고 표면에 은은한 광택이 있어요.",
+      "options": [],
+      "available": true,
+      "images": [
+        "/media/cover5.webp",
+        "/media/p5.webp",
+        "/media/sky.webp",
+        "/media/d5.webp"
+      ]
+    },
+    {
+      "id": "8",
+      "name": "오르빗 워싱 데님 볼캡",
+      "categoryId": "6",
+      "visible": true,
+      "artist": "ORBIT",
+      "price": 32000,
+      "description": "워싱 데님에 별과 로고를 수놓은 볼캡입니다. 뒷면의 스트랩으로 크기를 조절할 수 있습니다.",
+      "options": [],
+      "available": true,
+      "images": [
+        "/media/p8.webp",
+        "/media/d8.webp"
+      ]
+    },
+    {
+      "id": "4",
+      "name": "오피셜 응원봉 1세대",
+      "categoryId": "5",
+      "visible": true,
+      "artist": "ORBIT",
+      "price": 42000,
+      "description": "투명한 구 안에 보랏빛 별을 담은 오르빗 응원봉입니다. 손목 스트랩이 포함되어 있습니다.",
+      "options": [],
+      "available": true,
+      "images": [
+        "/media/cover4.webp",
+        "/media/p4.webp",
+        "/media/d4.webp"
+      ]
+    },
+    {
+      "id": "6",
+      "name": "Love Letter 싱글 1집",
+      "categoryId": "1",
+      "visible": true,
+      "artist": "YUNA",
+      "price": 18900,
+      "description": "손편지처럼 다정한 유나의 첫 싱글입니다. 레드 디스크와 미니 가사집, 메시지 카드가 들어 있어요.",
+      "options": [],
+      "available": true,
+      "images": [
+        "/media/cover6.webp",
+        "/media/p6.webp",
+        "/media/love.webp",
+        "/media/d6.webp"
+      ]
+    },
+    {
+      "id": "82",
+      "name": "Pink Rush 핫핑크 LP",
+      "artist": "LUNÉA",
+      "categoryId": "8",
+      "visible": true,
+      "available": true,
+      "description": "루네아의 Pink Rush를 선명한 핫핑크 컬러 바이닐로 제작했어요. 별이 빛나는 메탈릭 재킷과 가사 인서트를 함께 담았습니다.",
+      "price": 47500,
+      "options": [],
+      "images": [
+        "/media/drops/82.avif"
+      ]
+    },
+    {
+      "id": "11",
+      "name": "Dusk 싱글 앨범",
+      "artist": "NOAH",
+      "categoryId": "1",
+      "visible": true,
+      "available": true,
+      "description": "해 질 녘 야자수 그림자를 담은 노을빛 싱글. 타이틀곡과 피아노 버전을 수록한 CD, 해변 풍경 엽서 2장이 들어 있습니다.",
+      "price": 17900,
+      "options": [],
+      "images": [
+        "/media/drops/11.avif"
+      ]
+    },
+    {
+      "id": "66",
+      "name": "레몬 가든 포토카드",
+      "artist": "DAZE",
+      "categoryId": "3",
+      "visible": true,
+      "available": true,
+      "description": "햇살이 드는 레몬나무 아래에서 찍은 여름 포토카드입니다. 흰 꽃과 노란 레몬을 배경으로 한 사진 두 장이 한 세트예요.",
+      "price": 8200,
+      "options": [],
+      "images": [
+        "/media/drops/66.avif"
+      ]
+    },
+    {
+      "id": "12",
+      "name": "Racer 미니 3집",
+      "artist": "AXIS",
+      "categoryId": "1",
+      "visible": true,
+      "available": true,
+      "description": "체커 플래그와 붉은 궤적이 교차하는 레이싱 콘셉트. CD와 피트 레인 화보집, 멤버별 레이서 카드 중 1장으로 구성했어요.",
+      "price": 23500,
+      "options": [],
+      "images": [
+        "/media/drops/12.avif"
+      ]
+    },
+    {
+      "id": "38",
+      "name": "데님 베어 키링",
+      "artist": "NOAH",
+      "categoryId": "2",
+      "visible": true,
+      "available": true,
+      "description": "멜빵바지의 작은 주머니까지 표현한 갈색 곰 인형입니다. 부드러운 곱슬 털과 데님 원단의 촉감이 달라요.",
+      "price": 18500,
+      "options": [],
+      "images": [
+        "/media/drops/38.avif"
+      ]
+    },
+    {
+      "id": "47",
+      "name": "볼트 응원봉",
+      "artist": "AXIS",
+      "categoryId": "5",
+      "visible": true,
+      "available": true,
+      "description": "검은 손잡이와 형광빛 번개가 대비되는 응원봉입니다. 돔 안에 떠 있는 듯한 번개가 VOLT 무대의 조명을 떠올리게 해요.",
+      "price": 47500,
+      "options": [],
+      "images": [
+        "/media/drops/47.avif"
+      ]
+    },
+    {
+      "id": "55",
+      "name": "볼트 자수 블랙 셔츠",
+      "artist": "AXIS",
+      "categoryId": "6",
+      "visible": true,
+      "available": true,
+      "description": "검은 오픈 칼라 셔츠에 은색 번개를 작게 수놓았습니다. 앞 단추를 풀어 흰 티셔츠 위에 가볍게 걸치기 좋은 여유 있는 핏입니다.",
+      "price": 48900,
+      "options": [
+        "S",
+        "M",
+        "L"
+      ],
+      "images": [
+        "/media/drops/55.avif"
+      ]
+    },
+    {
+      "id": "36",
+      "name": "Violet 포토북",
+      "artist": "VELA",
+      "categoryId": "4",
+      "visible": true,
+      "available": true,
+      "description": "보랏빛 조명 아래에서 촬영한 벨라의 인물 화보집입니다. 클로즈업 컷과 메이크업 콘셉트 노트를 96쪽에 엮은 세로형 하드커버예요.",
+      "price": 34500,
+      "options": [],
+      "images": [
+        "/media/drops/36.avif"
+      ]
+    },
+    {
+      "id": "54",
+      "name": "크롬 스타 폰케이스",
+      "artist": "AXIS",
+      "categoryId": "7",
+      "visible": true,
+      "available": true,
+      "description": "매트 블랙 바탕에 은빛 별을 크기별로 배치했어요. 빛의 각도에 따라 반사되는 별 장식이 돋보이는 기종별 케이스입니다.",
+      "price": 20900,
+      "options": [
+        "iPhone 15 Pro",
+        "iPhone 16 Pro",
+        "iPhone 17 Pro"
+      ],
+      "images": [
+        "/media/drops/54.avif"
+      ]
+    },
+    {
+      "id": "13",
+      "name": "Muse 스페셜 앨범",
+      "artist": "YUNA",
+      "categoryId": "1",
+      "visible": true,
+      "available": true,
+      "description": "라일락 리본을 두른 분홍빛 패키지에 현악 편곡으로 다시 부른 여섯 곡을 담았습니다. CD와 유나의 손글씨를 옮긴 가사 노트가 함께 들어 있어요.",
+      "price": 27800,
+      "options": [],
+      "images": [
+        "/media/drops/13.avif"
+      ]
+    },
+    {
+      "id": "67",
+      "name": "데님 스카이 포토카드",
+      "artist": "RILL",
+      "categoryId": "3",
+      "visible": true,
+      "available": true,
+      "description": "맑은 하늘과 데님 재킷의 파란색을 살린 야외 셀카 세트입니다. 장난스러운 손동작과 웃는 얼굴을 담은 두 컷을 골랐어요.",
+      "price": 8500,
+      "options": [],
+      "images": [
+        "/media/drops/67.avif"
+      ]
+    },
+    {
+      "id": "92",
+      "name": "2027 레이서 시즌그리팅",
+      "artist": "AXIS",
+      "categoryId": "9",
+      "visible": true,
+      "available": true,
+      "description": "레이싱 트랙과 체커기를 모티브로 한 2027년 탁상 달력입니다. 검은색 노트와 속도감 있는 그래픽 엽서 3장이 함께 들어 있어요.",
+      "price": 43900,
+      "options": [],
+      "images": [
+        "/media/drops/92.avif"
+      ]
+    },
+    {
+      "id": "14",
+      "name": "Fold 미니 1집",
+      "artist": "FORM",
+      "categoryId": "1",
+      "visible": true,
+      "available": true,
+      "description": "입체적인 종이별을 새긴 펄 화이트 커버입니다. 미니멀한 전자음이 돋보이는 데뷔 CD와 별을 직접 접어 볼 수 있는 패턴 페이퍼를 담았어요.",
+      "price": 22900,
+      "options": [],
+      "images": [
+        "/media/drops/14.avif"
+      ]
+    },
+    {
+      "id": "83",
+      "name": "VOLT 블랙 LP",
+      "artist": "AXIS",
+      "categoryId": "8",
+      "visible": true,
+      "available": true,
+      "description": "번개가 가로지르는 흑백 재킷에 액시스 정규 2집을 담았습니다. 검은색 12인치 레코드 한 장과 트랙별 크레딧이 적힌 속지 구성입니다.",
+      "price": 48900,
+      "options": [],
+      "images": [
+        "/media/drops/83.avif"
+      ]
+    },
+    {
+      "id": "96",
+      "name": "뮤즈 리본 팬박스",
+      "artist": "YUNA",
+      "categoryId": "10",
+      "visible": true,
+      "available": true,
+      "description": "유나의 인물 사진을 담은 미니 포토북과 하트 배지, 커다란 새틴 리본을 분홍색 상자에 담았어요. Muse 화보의 색을 살린 선물 세트입니다.",
+      "price": 36500,
+      "options": [],
+      "images": [
+        "/media/drops/96.avif"
+      ]
+    },
+    {
+      "id": "15",
+      "name": "Halo 정규 1집",
+      "artist": "ORBIT",
+      "categoryId": "1",
+      "visible": true,
+      "available": true,
+      "description": "궤도를 따라 이어지는 열 곡의 신스팝 앨범입니다. 푸른 고리를 그린 하드커버 안에 CD, 별자리 포스터와 트랙별 해설을 실었습니다.",
+      "price": 28900,
+      "options": [],
+      "images": [
+        "/media/drops/15.avif"
+      ]
+    },
+    {
+      "id": "39",
+      "name": "레몬 덕 키링",
+      "artist": "DAZE",
+      "categoryId": "2",
+      "visible": true,
+      "available": true,
+      "description": "주황색 물갈퀴와 동그란 부리가 달린 노란 오리입니다. 폭신한 몸통과 짧은 날개를 가진 손바닥 크기의 가방 장식이에요.",
+      "price": 14900,
+      "options": [],
+      "images": [
+        "/media/drops/39.avif"
+      ]
+    },
+    {
+      "id": "68",
+      "name": "버터플라이 포토카드",
+      "artist": "VELA",
+      "categoryId": "3",
+      "visible": true,
+      "available": true,
+      "description": "나비 머리핀과 연보라빛 스타일링을 가까이에서 담았습니다. Flutter 화보 촬영장에서 찍은 서로 다른 표정의 포토카드 2장입니다.",
+      "price": 9100,
+      "options": [],
+      "images": [
+        "/media/drops/68.avif"
+      ]
+    },
+    {
+      "id": "17",
+      "name": "Dive 미니 2집",
+      "artist": "RILL",
+      "categoryId": "1",
+      "visible": true,
+      "available": true,
+      "description": "수면에 비친 빛을 담은 청록색 재킷과 풀사이드 화보가 이어집니다. CD 한 장과 물결 무늬 반투명 포토카드가 들어 있어요.",
+      "price": 21800,
+      "options": [],
+      "images": [
+        "/media/drops/17.avif"
+      ]
+    },
+    {
+      "id": "18",
+      "name": "Rouge 정규 2집",
+      "artist": "VELA",
+      "categoryId": "1",
+      "visible": true,
+      "available": true,
+      "description": "짙은 버건디 장미로 장식한 소장용 하드커버입니다. CD와 흑백 스튜디오 컷을 엮은 80쪽 포토북, 붉은 봉투에 넣은 메시지 카드를 담았습니다.",
+      "price": 29800,
+      "options": [],
+      "images": [
+        "/media/drops/18.avif"
+      ]
+    },
+    {
+      "id": "69",
+      "name": "화이트 수트 포토카드",
+      "artist": "FORM",
+      "categoryId": "3",
+      "visible": true,
+      "available": true,
+      "description": "검은 배경 앞에서 흰 수트를 입고 촬영한 유닛 포토카드입니다. 두 멤버의 개인 컷을 각각 한 장씩 담았습니다.",
+      "price": 8900,
+      "options": [],
+      "images": [
+        "/media/drops/69.avif"
+      ]
+    },
+    {
+      "id": "48",
+      "name": "블루 문 응원봉",
+      "artist": "NIVAL",
+      "categoryId": "5",
+      "visible": true,
+      "available": true,
+      "description": "은색 손잡이 위에 얼음처럼 투명한 푸른 초승달을 올렸습니다. 손잡이 앞면의 원형 버튼으로 불빛을 켤 수 있어요.",
+      "price": 42900,
+      "options": [],
+      "images": [
+        "/media/drops/48.avif"
+      ]
+    },
+    {
+      "id": "56",
+      "name": "핑크 하트 티셔츠",
+      "artist": "LUNÉA",
+      "categoryId": "6",
+      "visible": true,
+      "available": true,
+      "description": "흰색 라운드 티셔츠 중앙에 진한 핑크 하트를 넣었어요. 도톰한 자수 질감으로 Pink Rush의 컬러를 살렸습니다.",
+      "price": 32900,
+      "options": [
+        "S",
+        "M",
+        "L"
+      ],
+      "images": [
+        "/media/drops/56.avif"
+      ]
+    },
+    {
+      "id": "78",
+      "name": "SCENE 1월호 노아 커버",
+      "artist": "NOAH",
+      "categoryId": "4",
+      "visible": true,
+      "available": true,
+      "description": "검은 가죽 재킷을 입은 노아의 흑백 화보로 시작하는 1월호입니다. 라이브 앨범 Night의 편곡과 공연 준비에 관한 인터뷰를 실었어요.",
+      "price": 15000,
+      "options": [],
+      "images": [
+        "/media/drops/78.avif"
+      ]
+    },
+    {
+      "id": "62",
+      "name": "라일락 하트 폰스트랩",
+      "artist": "VELA",
+      "categoryId": "7",
+      "visible": true,
+      "available": true,
+      "description": "진주빛 구슬 사이에 투명한 라일락 하트를 연결한 손목 스트랩입니다. 끝의 가는 고리를 스트랩 홀이 있는 케이스에 걸어 주세요.",
+      "price": 14500,
+      "options": [],
+      "images": [
+        "/media/drops/62.avif"
+      ]
+    },
+    {
+      "id": "19",
+      "name": "Glitch 미니 2집",
+      "artist": "NEONIX",
+      "categoryId": "1",
+      "visible": true,
+      "available": true,
+      "description": "라임색 그래픽과 은빛 레터링을 겹친 주얼 케이스입니다. 글리치 사운드를 담은 CD와 멤버들이 고른 플레이리스트가 실린 북클릿을 만날 수 있어요.",
+      "price": 21200,
+      "options": [],
+      "images": [
+        "/media/drops/19.avif"
+      ]
+    },
+    {
+      "id": "40",
+      "name": "라벤더 스타 키링",
+      "artist": "ORBIT",
+      "categoryId": "2",
+      "visible": true,
+      "available": true,
+      "description": "볼에 분홍빛 자수가 놓인 웃는 별 인형입니다. 긴 보라색 털 사이로 표정이 보이고 윗부분에 걸쇠가 달려 있어요.",
+      "price": 15500,
+      "options": [],
+      "images": [
+        "/media/drops/40.avif"
+      ]
+    },
+    {
+      "id": "20",
+      "name": "Cherry 싱글 2집",
+      "artist": "YUNA",
+      "categoryId": "1",
+      "visible": true,
+      "available": true,
+      "description": "체리 두 알에 리본을 묶은 주얼 앨범입니다. 타이틀곡과 연주곡을 담은 CD, 체리빛 촬영 현장을 기록한 미니 북클릿을 넣었습니다.",
+      "price": 17500,
+      "options": [],
+      "images": [
+        "/media/drops/20.avif"
+      ]
+    },
+    {
+      "id": "70",
+      "name": "레드 팀 포토카드",
+      "artist": "LUNÉA",
+      "categoryId": "3",
+      "visible": true,
+      "available": true,
+      "description": "빨간 스포츠 저지와 높은 포니테일을 맞춘 유닛의 셀카 2장입니다. 볼 위 별 장식과 손가락 하트가 포인트예요.",
+      "price": 8500,
+      "options": [],
+      "images": [
+        "/media/drops/70.avif"
+      ]
+    },
+    {
+      "id": "93",
+      "name": "2027 클라우드 시즌그리팅",
+      "artist": "RILL",
+      "categoryId": "9",
+      "visible": true,
+      "available": true,
+      "description": "하늘과 바다가 만나는 풍경으로 한 해를 채워 보세요. 2027년 스프링 탁상 달력과 구름 노트, 푸른 풍경 엽서 3장으로 구성했어요.",
+      "price": 39800,
+      "options": [],
+      "images": [
+        "/media/drops/93.avif"
+      ]
+    },
+    {
+      "id": "21",
+      "name": "Frost 겨울 스페셜",
+      "artist": "NIVAL",
+      "categoryId": "1",
+      "visible": true,
+      "available": true,
+      "description": "눈 결정이 반짝이는 아이스 블루 커버에 겨울 발라드 네 곡을 담았어요. CD와 설원 사진이 실린 북클릿, 작은 연하장으로 구성했습니다.",
+      "price": 22600,
+      "options": [],
+      "images": [
+        "/media/drops/21.avif"
+      ]
+    },
+    {
+      "id": "22",
+      "name": "Shift 미니 2집",
+      "artist": "FORM",
+      "categoryId": "1",
+      "visible": true,
+      "available": true,
+      "description": "코발트 블루 바탕에 거울처럼 빛나는 큐브를 그렸습니다. CD와 안무 대형의 변화를 도해로 풀어낸 콘셉트 북클릿이 들어 있어요.",
+      "price": 22300,
+      "options": [],
+      "images": [
+        "/media/drops/22.avif"
+      ]
+    },
+    {
+      "id": "41",
+      "name": "소다 퍼피 키링",
+      "artist": "RILL",
+      "categoryId": "2",
+      "visible": true,
+      "available": true,
+      "description": "하얀 발과 길게 늘어진 파란 귀가 포인트인 강아지 인형입니다. 작은 파우치에도 걸 수 있는 클립형 키링이에요.",
+      "price": 16900,
+      "options": [],
+      "images": [
+        "/media/drops/41.avif"
+      ]
+    },
+    {
+      "id": "71",
+      "name": "마린 데이 포토카드",
+      "artist": "RILL",
+      "categoryId": "3",
+      "visible": true,
+      "available": true,
+      "description": "세일러 모자와 남색 줄무늬 니트로 꾸민 여름 화보의 두 컷입니다. 바다를 닮은 파란 배경의 카드 2장을 함께 보내드려요.",
+      "price": 8400,
+      "options": [],
+      "images": [
+        "/media/drops/71.avif"
+      ]
+    },
+    {
+      "id": "23",
+      "name": "Forest 어쿠스틱 EP",
+      "artist": "SÉLA",
+      "categoryId": "1",
+      "visible": true,
+      "available": true,
+      "description": "숲에서 녹음한 소리와 기타 선율을 엮은 EP입니다. 양치식물로 꾸민 커버와 CD, 눌러 말린 잎을 촬영한 가사집으로 구성했어요.",
+      "price": 19800,
+      "options": [],
+      "images": [
+        "/media/drops/23.avif"
+      ]
+    },
+    {
+      "id": "50",
+      "name": "데이지 응원봉",
+      "artist": "DAZE",
+      "categoryId": "5",
+      "visible": true,
+      "available": true,
+      "description": "투명 돔 안에 노란 꽃술과 둥근 꽃잎을 담았습니다. Sunny 앨범의 데이지를 닮은 버터 옐로 손잡이가 특징이에요.",
+      "price": 41500,
+      "options": [],
+      "images": [
+        "/media/drops/50.avif"
+      ]
+    },
+    {
+      "id": "57",
+      "name": "문라이트 후디",
+      "artist": "NIVAL",
+      "categoryId": "6",
+      "visible": true,
+      "available": true,
+      "description": "회색 멜란지 원단에 하늘색 초승달을 수놓은 후드 티셔츠입니다. 길이를 조절할 수 있는 후드 끈과 여유로운 어깨선이 특징입니다.",
+      "price": 61900,
+      "options": [
+        "S",
+        "M",
+        "L"
+      ],
+      "images": [
+        "/media/drops/57.avif"
+      ]
+    },
+    {
+      "id": "80",
+      "name": "Motion 퍼포먼스 북",
+      "artist": "AXIS",
+      "categoryId": "4",
+      "visible": true,
+      "available": true,
+      "description": "액시스의 안무가 완성되기까지의 과정을 담은 사진집입니다. 연습실과 촬영장을 오가는 멤버들의 동작을 연속 사진으로 만나 보세요.",
+      "price": 38900,
+      "options": [],
+      "images": [
+        "/media/drops/80.avif"
+      ]
+    },
+    {
+      "id": "63",
+      "name": "핑크 스타 스마트톡",
+      "artist": "LUNÉA",
+      "categoryId": "7",
+      "visible": true,
+      "available": true,
+      "description": "둥근 모서리와 유광 마감이 돋보이는 별 모양 폰 그립입니다. 뒷판에 붙여 손잡이로 펼치고, 쓰지 않을 때는 접어 둘 수 있어요.",
+      "price": 11900,
+      "options": [],
+      "images": [
+        "/media/drops/63.avif"
+      ]
+    },
+    {
+      "id": "85",
+      "name": "Love Letter 레드 LP",
+      "artist": "YUNA",
+      "categoryId": "8",
+      "visible": true,
+      "available": true,
+      "description": "밀랍으로 봉한 편지 모양의 재킷에 붉은 레코드를 넣었어요. 유나의 첫 싱글과 인스트루멘털 트랙을 앞뒷면에 나눠 담았습니다.",
+      "price": 39800,
+      "options": [],
+      "images": [
+        "/media/drops/85.avif"
+      ]
+    },
+    {
+      "id": "97",
+      "name": "볼트 투어 팬박스",
+      "artist": "AXIS",
+      "categoryId": "10",
+      "visible": true,
+      "available": true,
+      "description": "은빛 번개 키링과 손목 스트랩을 블랙 박스에 담았습니다. VOLT 공연의 번개 그래픽을 인쇄한 카드 세트도 함께 들어 있어요.",
+      "price": 42000,
+      "options": [],
+      "images": [
+        "/media/drops/97.avif"
+      ]
+    },
+    {
+      "id": "24",
+      "name": "GO! 리패키지",
+      "artist": "AXIS",
+      "categoryId": "1",
+      "visible": true,
+      "available": true,
+      "description": "오렌지색 레이싱 그래픽을 입힌 리패키지입니다. 신곡 두 곡을 더한 CD와 트랙 순서에 맞춰 넘겨 보는 포토 북클릿이 포함됩니다.",
+      "price": 24900,
+      "options": [],
+      "images": [
+        "/media/drops/24.avif"
+      ]
+    },
+    {
+      "id": "72",
+      "name": "실버 나이트 포토카드",
+      "artist": "VELA",
+      "categoryId": "3",
+      "visible": true,
+      "available": true,
+      "description": "반짝이는 은색 커튼 앞에서 촬영한 파티 콘셉트의 사진 2장입니다. 눈가의 글리터와 반사광을 유광 인화로 살렸습니다.",
+      "price": 9800,
+      "options": [],
+      "images": [
+        "/media/drops/72.avif"
+      ]
+    },
+    {
+      "id": "25",
+      "name": "Crush 싱글 1집",
+      "artist": "MIMI",
+      "categoryId": "1",
+      "visible": true,
+      "available": true,
+      "description": "깅엄 체크와 자수 하트가 어우러진 첫 싱글입니다. CD와 가사 북클릿, 다이어리에 붙이기 좋은 하트 스티커를 담았어요.",
+      "price": 16200,
+      "options": [],
+      "images": [
+        "/media/drops/25.avif"
+      ]
+    },
+    {
+      "id": "42",
+      "name": "스노우 씰 키링",
+      "artist": "NIVAL",
+      "categoryId": "2",
+      "visible": true,
+      "available": true,
+      "description": "엎드린 아기 물범의 수염과 앞발을 자수로 살렸어요. 아이보리색의 둥근 몸체 위에 은색 고리를 달았습니다.",
+      "price": 15800,
+      "options": [],
+      "images": [
+        "/media/drops/42.avif"
+      ]
+    },
+    {
+      "id": "26",
+      "name": "Night 라이브 앨범",
+      "artist": "NOAH",
+      "categoryId": "1",
+      "visible": true,
+      "available": true,
+      "description": "달빛 아래 열린 야외 공연을 CD 한 장에 담았습니다. 도시의 야경을 배경으로 한 무대 사진과 공연 순서가 북클릿에 수록돼요.",
+      "price": 25900,
+      "options": [],
+      "images": [
+        "/media/drops/26.avif"
+      ]
+    },
+    {
+      "id": "73",
+      "name": "핑크 베레 포토카드",
+      "artist": "MIMI",
+      "categoryId": "3",
+      "visible": true,
+      "available": true,
+      "description": "포근한 베레모와 핑크 헤어로 완성한 미미의 겨울 화보입니다. 카메라를 바라보는 컷과 윙크하는 컷을 한 장씩 담았어요.",
+      "price": 8800,
+      "options": [],
+      "images": [
+        "/media/drops/73.avif"
+      ]
+    },
+    {
+      "id": "94",
+      "name": "2027 데이지 시즌그리팅",
+      "artist": "DAZE",
+      "categoryId": "9",
+      "visible": true,
+      "available": true,
+      "description": "연녹색 바탕에 흰 데이지를 그려 넣은 새해 문구 세트입니다. 2027년 월별 탁상 달력, 꽃 한 송이를 새긴 노트와 엽서 3장을 담았습니다.",
+      "price": 41000,
+      "options": [],
+      "images": [
+        "/media/drops/94.avif"
+      ]
+    },
+    {
+      "id": "27",
+      "name": "Air 싱글 3집",
+      "artist": "RILL",
+      "categoryId": "1",
+      "visible": true,
+      "available": true,
+      "description": "맑은 하늘을 가르는 흰 날개가 그려진 싱글입니다. 보컬 버전과 인스트루멘털을 담은 CD, 구름 사진으로 꾸민 북클릿이 함께합니다.",
+      "price": 17800,
+      "options": [],
+      "images": [
+        "/media/drops/27.avif"
+      ]
+    },
+    {
+      "id": "28",
+      "name": "Prism 스페셜 EP",
+      "artist": "LUNÉA",
+      "categoryId": "1",
+      "visible": true,
+      "available": true,
+      "description": "빛을 받으면 무지갯빛이 도는 프리즘 커버입니다. 루네아의 유닛곡을 담은 CD와 네 멤버의 서로 다른 컬러 콘셉트를 엮은 포토북을 넣었습니다.",
+      "price": 25400,
+      "options": [],
+      "images": [
+        "/media/drops/28.avif"
+      ]
+    },
+    {
+      "id": "43",
+      "name": "민트 프로그 키링",
+      "artist": "SÉLA",
+      "categoryId": "2",
+      "visible": true,
+      "available": true,
+      "description": "동그란 눈과 미소가 돋보이는 연두색 개구리입니다. 배 부분은 크림색 원단으로 덧대고 볼에 분홍색 포인트를 넣었어요.",
+      "price": 15200,
+      "options": [],
+      "images": [
+        "/media/drops/43.avif"
+      ]
+    },
+    {
+      "id": "51",
+      "name": "새턴 응원봉 2세대",
+      "artist": "ORBIT",
+      "categoryId": "5",
+      "visible": true,
+      "available": true,
+      "description": "행성을 한 바퀴 감싼 빛의 고리와 짙은 남색 손잡이가 어우러집니다. 투명 구체를 통해 여러 각도에서 행성을 볼 수 있어요.",
+      "price": 49900,
+      "options": [],
+      "images": [
+        "/media/drops/51.avif"
+      ]
+    },
+    {
+      "id": "58",
+      "name": "라일락 케이블 비니",
+      "artist": "VELA",
+      "categoryId": "6",
+      "visible": true,
+      "available": true,
+      "description": "굵은 꽈배기 조직으로 짠 라일락색 비니입니다. 접어 올리는 부분은 골지로 마감해 원하는 깊이로 쓸 수 있어요.",
+      "price": 27500,
+      "options": [],
+      "images": [
+        "/media/drops/58.avif"
+      ]
+    },
+    {
+      "id": "81",
+      "name": "Daisy 가든 포토북",
+      "artist": "DAZE",
+      "categoryId": "4",
+      "visible": true,
+      "available": true,
+      "description": "데이지 꽃밭에서 자연광으로 촬영한 인물 사진을 모았습니다. 아침부터 해 질 무렵까지 빛의 변화에 맞춰 구성한 하드커버 포토북입니다.",
+      "price": 32900,
+      "options": [],
+      "images": [
+        "/media/drops/81.avif"
+      ]
+    },
+    {
+      "id": "89",
+      "name": "블루 아워 구름 폰케이스",
+      "artist": "LUNÉA",
+      "categoryId": "7",
+      "visible": true,
+      "available": true,
+      "description": "맑은 하늘에 흰 구름이 떠 있는 Blue Hour 패턴 케이스입니다. 카메라 주변까지 하늘색으로 마감했어요. 사용 중인 아이폰 기종을 선택해 주세요.",
+      "price": 19900,
+      "options": [
+        "iPhone 15 Pro",
+        "iPhone 16 Pro",
+        "iPhone 17 Pro"
+      ],
+      "images": [
+        "/media/drops/89.avif"
+      ]
+    },
+    {
+      "id": "74",
+      "name": "그린 라이트 포토카드",
+      "artist": "AXIS",
+      "categoryId": "3",
+      "visible": true,
+      "available": true,
+      "description": "초록빛 조명이 켜진 공연장에서 포착한 액시스 멤버 두 명의 무대 사진입니다. 각 멤버의 클로즈업 카드를 한 장씩 보내드려요.",
+      "price": 9600,
+      "options": [],
+      "images": [
+        "/media/drops/74.avif"
+      ]
+    },
+    {
+      "id": "29",
+      "name": "Cotton 미니 1집",
+      "artist": "MIMI",
+      "categoryId": "1",
+      "visible": true,
+      "available": true,
+      "description": "분홍빛 구름 사이로 펼쳐지는 드림팝 다섯 곡을 담았어요. CD와 파스텔 톤 스튜디오 화보, 구름 모양 메시지 카드가 들어 있습니다.",
+      "price": 21600,
+      "options": [],
+      "images": [
+        "/media/drops/29.avif"
+      ]
+    },
+    {
+      "id": "30",
+      "name": "Melt 정규 1집",
+      "artist": "NEONIX",
+      "categoryId": "1",
+      "visible": true,
+      "available": true,
+      "description": "검은 재킷 위로 흐르는 금속 질감을 표현한 첫 정규 앨범입니다. CD와 은박 가사집, 녹음실 비하인드 필름 컷이 포함됩니다.",
+      "price": 28400,
+      "options": [],
+      "images": [
+        "/media/drops/30.avif"
+      ]
+    },
+    {
+      "id": "75",
+      "name": "데이지 피크닉 포토카드",
+      "artist": "DAZE",
+      "categoryId": "3",
+      "visible": true,
+      "available": true,
+      "description": "하얀 리본을 매고 데이지 꽃밭에서 보낸 오후를 담았습니다. 고개를 돌린 모습과 활짝 웃는 모습을 짝지은 카드 2장 세트예요.",
+      "price": 8400,
+      "options": [],
+      "images": [
+        "/media/drops/75.avif"
+      ]
+    },
+    {
+      "id": "31",
+      "name": "Sol 미니 3집",
+      "artist": "ORBIT",
+      "categoryId": "1",
+      "visible": true,
+      "available": true,
+      "description": "금빛 개기일식을 모티프로 한 미니 앨범입니다. CD와 태양의 변화를 따라가는 접지 포스터, 블랙 콘셉트 포토카드가 들어 있어요.",
+      "price": 23900,
+      "options": [],
+      "images": [
+        "/media/drops/31.avif"
+      ]
+    },
+    {
+      "id": "44",
+      "name": "미드나잇 캣 키링",
+      "artist": "MIMI",
+      "categoryId": "2",
+      "visible": true,
+      "available": true,
+      "description": "검은 고양이의 목에 분홍색 리본을 묶었습니다. 말린 꼬리와 밝은 색으로 수놓은 수염까지 살린 미니 인형입니다.",
+      "price": 15900,
+      "options": [],
+      "images": [
+        "/media/drops/44.avif"
+      ]
+    },
+    {
+      "id": "86",
+      "name": "Flutter 라벤더 LP",
+      "artist": "VELA",
+      "categoryId": "8",
+      "visible": true,
+      "available": true,
+      "description": "나비와 벚꽃이 그려진 연보라색 재킷의 Flutter 바이닐입니다. 반투명 라벤더 디스크와 접지형 가사지를 함께 구성했어요.",
+      "price": 46900,
+      "options": [],
+      "images": [
+        "/media/drops/86.avif"
+      ]
+    },
+    {
+      "id": "99",
+      "name": "버니 프렌즈 팬박스",
+      "artist": "MIMI",
+      "categoryId": "10",
+      "visible": true,
+      "available": true,
+      "description": "분홍 리본을 맨 긴 귀 토끼 인형과 토끼 모양 스티커 세트를 담았어요. 책상 위에 앉혀 둘 수 있는 작은 봉제 인형입니다.",
+      "price": 39800,
+      "options": [],
+      "images": [
+        "/media/drops/99.avif"
+      ]
+    },
+    {
+      "id": "32",
+      "name": "Bloom 정규 1집",
+      "artist": "SÉLA",
+      "categoryId": "1",
+      "visible": true,
+      "available": true,
+      "description": "푸른 수국을 가득 채운 첫 정규 앨범입니다. CD와 계절별 꽃 사진에 가사를 더한 양장 포토북, 플라워 엽서를 담았습니다.",
+      "price": 26900,
+      "options": [],
+      "images": [
+        "/media/drops/32.avif"
+      ]
+    },
+    {
+      "id": "76",
+      "name": "소프트 니트 포토카드",
+      "artist": "NOAH",
+      "categoryId": "3",
+      "visible": true,
+      "available": true,
+      "description": "파란 니트와 분홍 니트를 입은 노아의 두 가지 표정을 담았어요. 연보라색 배경으로 톤을 맞춰 나란히 꽂기 좋은 2장 세트입니다.",
+      "price": 8600,
+      "options": [],
+      "images": [
+        "/media/drops/76.avif"
+      ]
+    },
+    {
+      "id": "95",
+      "name": "2027 플러터 시즌그리팅",
+      "artist": "VELA",
+      "categoryId": "9",
+      "visible": true,
+      "available": true,
+      "description": "라벤더색 나비가 날아오르는 벨라의 2027년 달력입니다. 같은 색감의 나비 노트와 꽃, 하늘, 물결을 담은 엽서 3장이 한 세트예요.",
+      "price": 42800,
+      "options": [],
+      "images": [
+        "/media/drops/95.avif"
+      ]
+    },
+    {
+      "id": "33",
+      "name": "Tide 미니 3집",
+      "artist": "RILL",
+      "categoryId": "1",
+      "visible": true,
+      "available": true,
+      "description": "해변으로 밀려오는 파도를 담은 모래빛 앨범입니다. 여섯 곡의 CD와 바닷가 로케이션 화보, 파도 사진을 인화한 폴딩 카드를 함께 구성했습니다.",
+      "price": 22700,
+      "options": [],
+      "images": [
+        "/media/drops/33.avif"
+      ]
+    },
+    {
+      "id": "52",
+      "name": "크라운 응원봉",
+      "artist": "YUNA",
+      "categoryId": "5",
+      "visible": true,
+      "available": true,
+      "description": "연분홍 손잡이 위에 작은 유리 왕관을 닮은 장식을 더했습니다. 투명한 왕관의 뾰족한 끝마다 빛이 맺히는 디자인이에요.",
+      "price": 44900,
+      "options": [],
+      "images": [
+        "/media/drops/52.avif"
+      ]
+    },
+    {
+      "id": "60",
+      "name": "실버 스타 볼캡",
+      "artist": "ORBIT",
+      "categoryId": "6",
+      "visible": true,
+      "available": true,
+      "description": "검은 캡 정면에 은색 별 하나를 도톰하게 수놓았습니다. 곡선 챙을 따라 스티치를 넣고 뒤쪽에 사이즈 조절 벨트를 달았어요.",
+      "price": 31500,
+      "options": [],
+      "images": [
+        "/media/drops/60.avif"
+      ]
+    },
+    {
+      "id": "87",
+      "name": "SCENE 2월호 유나 커버",
+      "artist": "YUNA",
+      "categoryId": "4",
+      "visible": true,
+      "available": true,
+      "description": "붉은 배경 앞에 선 유나가 표지를 장식한 2월호입니다. 싱글 Cherry의 작업 노트와 스타일리스트가 소개하는 무대 의상을 담았습니다.",
+      "price": 15800,
+      "options": [],
+      "images": [
+        "/media/drops/87.avif"
+      ]
+    },
+    {
+      "id": "90",
+      "name": "플러터 나비 폰스트랩",
+      "artist": "VELA",
+      "categoryId": "7",
+      "visible": true,
+      "available": true,
+      "description": "보랏빛 비즈와 은색 장식 사이에 투명한 나비 참을 달았습니다. 스트랩 홀이 있는 휴대폰 케이스에 고리를 끼워 사용하세요.",
+      "price": 15900,
+      "options": [],
+      "images": [
+        "/media/drops/90.avif"
+      ]
+    },
+    {
+      "id": "34",
+      "name": "Flutter 미니 4집",
+      "artist": "VELA",
+      "categoryId": "1",
+      "visible": true,
+      "available": true,
+      "description": "연보라색 나비 날개가 돋보이는 아이보리 커버입니다. CD와 무대 의상 스케치를 수록한 포토북, 나비 모양 책갈피를 넣었어요.",
+      "price": 24200,
+      "options": [],
+      "images": [
+        "/media/drops/34.avif"
+      ]
+    },
+    {
+      "id": "45",
+      "name": "체리 트윈 키링",
+      "artist": "YUNA",
+      "categoryId": "2",
+      "visible": true,
+      "available": true,
+      "description": "서로 다른 표정의 빨간 체리 두 알을 초록 줄기 하나로 이었어요. 잎사귀 위의 고리로 가방을 꾸밀 수 있습니다.",
+      "price": 17500,
+      "options": [],
+      "images": [
+        "/media/drops/45.avif"
+      ]
+    },
+    {
+      "id": "77",
+      "name": "벚꽃 노을 포토카드",
+      "artist": "SÉLA",
+      "categoryId": "3",
+      "visible": true,
+      "available": true,
+      "description": "노을이 번지는 시간에 벚나무 아래에서 촬영했습니다. 연분홍빛 꽃잎 사이로 보이는 두 멤버의 개인 컷을 한 장씩 담았어요.",
+      "price": 8900,
+      "options": [],
+      "images": [
+        "/media/drops/77.avif"
+      ]
+    },
+    {
+      "id": "35",
+      "name": "Bass 유닛 싱글",
+      "artist": "AXIS",
+      "categoryId": "1",
+      "visible": true,
+      "available": true,
+      "description": "보라색 헤드폰 그래픽을 입힌 유닛 싱글입니다. 강한 베이스가 특징인 원곡과 리믹스를 담은 CD, 유닛 멤버의 코멘터리 카드가 들어 있습니다.",
+      "price": 18800,
+      "options": [],
+      "images": [
+        "/media/drops/35.avif"
+      ]
+    },
+    {
+      "id": "7",
+      "name": "씬 매거진 12월호",
+      "categoryId": "4",
+      "visible": true,
+      "artist": "SCENE",
+      "price": 14500,
+      "description": "흑백으로 기록한 스튜디오 화보와 작업실 인터뷰를 한 권에 담은 12월호입니다.",
+      "options": [],
+      "available": false,
+      "images": [
+        "/media/cover7.webp",
+        "/media/p7.webp",
+        "/media/d7.webp"
+      ]
+    }
+  ]
+}

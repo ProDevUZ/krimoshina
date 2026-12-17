@@ -1,3 +1,4 @@
+import { transitions } from '../orderFlow'
 import { useEffect, useState } from 'react'
 import { Check, ChevronRight, Download, History, Inbox, ListOrdered } from 'lucide-react'
 import type { Order, OrderEvent, OrderStatus } from '../types'
@@ -279,13 +280,14 @@ export function OrderDetail({
           <section className="adm-panel">
             <h2>Manage order</h2>
             <p className="adm-sub">{dateFormatter.format(new Date(order.createdAt))} KST</p>
+            {order.status === 'new' && <p className="adm-sub">Verify availability and delivery with the customer before confirming.</p>}
             <div className="adm-fields adm-shipment">
               <label>Carrier<input maxLength={60} value={carrier} disabled={busy} onChange={(e) => setCarrier(e.target.value)} /></label>
               <label>Tracking number<input maxLength={80} value={tracking} disabled={busy} onChange={(e) => setTracking(e.target.value)} /></label>
               <label>Admin note<textarea maxLength={1000} rows={3} value={memo} disabled={busy} onChange={(e) => setMemo(e.target.value)} /></label>
             </div>
             {status !== order.status && (order.status === 'cancelled' || status === 'cancelled') &&
-              <p className="adm-sub">{status === 'cancelled' ? 'Saving will return these items to stock.' : 'Saving will deduct these items from stock.'}</p>}
+              <p className="adm-sub">{status === 'cancelled' ? 'Saving will restore any reserved stock.' : 'Saving will check availability and reserve tracked stock.'}</p>}
             <div className="adm-actions">
               <SelectField
                 label="Order status"
@@ -293,7 +295,7 @@ export function OrderDetail({
                 disabled={busy}
                 onChange={(next) => setStatus(next as OrderStatus)}
               >
-                {statusKeys.map((key) => (
+                {transitions[order.status].map((key) => (
                   <option key={key} value={key}>
                     {statuses[key]}
                   </option>

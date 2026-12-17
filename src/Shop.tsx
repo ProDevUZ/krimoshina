@@ -3,7 +3,7 @@ import { ArrowDownWideNarrow, ArrowUpRight, Check, ChevronDown, X } from 'lucide
 import { Header } from './Header'
 import { Showcase, Spark } from './Showcase'
 import { Brand, Empty, ProductGrid } from './parts'
-import { Link, listing, productUrl, url } from './nav'
+import { Link, listing, navigate, productUrl, url } from './nav'
 import { shelf } from './display'
 import { matches, useStore } from './state'
 import { Checkout, Receipt } from './Checkout'
@@ -84,11 +84,12 @@ function Listing({ page }: { page: URL }) {
   const wish = page.pathname === '/wishlist'
   const q = page.searchParams.get('q') || ''
   const cat = page.searchParams.get('category') || ''
-  const [sort, order] = useState('new')
+  const sort = page.searchParams.get('sort') || 'featured'
   const items = products.filter((p) =>
     wish ? likes.includes(p.id) : (!cat || p.categoryId === cat) && matches(p, q),
   )
-  if (sort !== 'new') items.sort((a, b) => (a.price - b.price) * (sort === 'low' ? 1 : -1))
+  if (sort === 'new') items.sort((a, b) => (b.releaseDate ?? '').localeCompare(a.releaseDate ?? ''))
+  if (sort === 'low' || sort === 'high') items.sort((a, b) => (a.price - b.price) * (sort === 'low' ? 1 : -1))
   return (
     <section className="wrap listing">
       <div className="listing-title">
@@ -111,8 +112,14 @@ function Listing({ page }: { page: URL }) {
         <div className="sort-row">
           <label className="order-by">
             <ArrowDownWideNarrow size={17} aria-hidden="true" />
-            <select aria-label="상품 정렬" value={sort} onChange={(e) => order(e.target.value)}>
-              <option value="new">신상품순</option>
+            <select aria-label="상품 정렬" value={sort} onChange={(e) => {
+              const params = new URLSearchParams(page.search)
+              if (e.target.value === 'featured') params.delete('sort')
+              else params.set('sort', e.target.value)
+              navigate(page.pathname + (params.size ? '?' + params : ''), true)
+            }}>
+              <option value="featured">추천순</option>
+              <option value="new">최신 발매순</option>
               <option value="low">낮은 가격순</option>
               <option value="high">높은 가격순</option>
             </select>
@@ -176,7 +183,7 @@ export function Shop({ page }: { page: URL }) {
               <a href={url('/admin')}>관리자</a>
             </nav>
           </div>
-          <p>주문은 담당자가 확인한 후 연락드립니다. {delivery}</p>
+          <p>{delivery}</p>
         </div>
       </footer>
       {message && (

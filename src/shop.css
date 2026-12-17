@@ -1620,3 +1620,72 @@
 @media (max-width: 700px) {
   .showcase .pager .segments { max-width: 22vw; }
 }
+
+/* Keep product art and printed cover text intact at every aspect ratio. */
+.card-photo img[src*="/media/releases/"] { object-fit: contain; object-position: center; }
+.card-info { overflow-wrap: anywhere; }
+.card-price span.format-tag { background: transparent; padding-inline: 0; color: var(--violet); white-space: normal; }
+.card-price strong { white-space: nowrap; }
+.showcase.release-hero {
+  --paper: #ffc8df;
+  --flare: #cb0d62;
+  background: radial-gradient(ellipse at 67% 40%, #fff9, transparent 58%), var(--paper);
+  color: var(--ink);
+}
+.release-hero[data-release="ka-9688325816575"] { --paper: #def3cf; --flare: #3c621f; }
+.release-hero[data-release="ka-8953352192255"] { --paper: #d7d6ff; --flare: #5843b4; }
+.release-hero[data-release="ka-7978078732543"] { --paper: #f7cac8; --flare: #a12928; }
+.showcase.release-hero::before { display: none; }
+.release-hero .release-covers {
+  height: 70%;
+  aspect-ratio: 1;
+  position: absolute;
+  left: 71%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.release-covers img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: white;
+  transform: rotate(-7deg);
+  box-shadow: 0 20px 36px -10px #2b102448, 0 3px 6px #2b102425;
+}
+.release-covers .second-cover { transform: translate(22%, -4%) rotate(11deg); }
+.release-covers .second-cover + img { transform: translate(-19%, 4%) rotate(-9deg); }
+.release-covers svg {
+  position: absolute;
+  bottom: -7%;
+  right: -21%;
+  width: 22%;
+  color: var(--flare);
+}
+.showcase.release-hero .artwork { max-width: 47%; }
+.showcase.release-hero .artwork h1 {
+  font: 920 clamp(42px, 7.3vw, 146px)/1.08 Inter, Pretendard, sans-serif;
+  letter-spacing: -.057em;
+  padding-right: .06em;
+  margin-block: 10px 24px;
+}
+.showcase.release-hero .release-btn { background: var(--ink); color: white; }
+.release-hero .artist-line b { color: var(--flare); }
+@media (min-width: 701px) {
+  .release-hero .release-covers { height: min(70%, 26vw); }
+}
+@media (max-width: 700px) {
+  .showcase.release-hero { height: clamp(445px, 116vw, 580px); }
+  .release-hero .release-covers { height: min(48%, 56vw); left: 50%; top: 33%; }
+  .showcase.release-hero .artwork { width: 100%; max-width: 100%; bottom: 80px; }
+  .showcase.release-hero .artwork h1 { font-size: clamp(38px, 12vw, 72px); margin: 6px 0 0; }
+  .showcase.release-hero .pager { bottom: 23px; }
+  .showcase.release-hero .artist-line { font-size: .75rem; }
+  .showcase.release-hero .artist-line b { flex-shrink: 0; }
+}
+@media (max-width: 390px) {
+  .showcase.release-hero .pager { gap: 5px; }
+  .showcase.release-hero .segments { width: 34px; }
+  .showcase.release-hero .release-btn { padding-inline: 12px; }
+}

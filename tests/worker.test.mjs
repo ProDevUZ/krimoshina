@@ -11,7 +11,8 @@ import cloudflare from '../worker/cloudflare.js'
 import { hash } from '../worker/http.js'
 import { buildWorker } from '../scripts/build-worker.mjs'
 
-const seed = JSON.parse(readFileSync(new URL('../server/seed.json', import.meta.url)))
+const seed = JSON.parse(readFileSync(new URL('../server/archive/demo-100.json', import.meta.url)))
+const production = JSON.parse(readFileSync(new URL('../server/seed.json', import.meta.url)))
 const sql = readFileSync(new URL('../drizzle/0000_onbeat.sql', import.meta.url), 'utf8')
 const origin = 'https://onbeat.example'
 const album = seed.products.find((p) => p.id === '1')
@@ -128,7 +129,7 @@ test('Worker packaging serves real media and SPA deep links, excludes server sou
   const { default: worker } = await import(pathToFileURL(module))
   const { raw, api } = setup(t, worker)
   const catalog = await api('/api/catalog')
-  assert.deepEqual(catalog, seed)
+  assert.deepEqual(catalog, production)
   for (const path of ['/product/9', '/catalog', '/checkout', '/admin']) {
     assert.match(await (await raw(path)).text(), /ONBEAT/)
   }
@@ -299,6 +300,7 @@ test('D1 keeps curated display, bulk product status and private order tracking',
   assert.deepEqual((await api(path)).settings, settings)
   assert.deepEqual((await api('/api/catalog')).settings, { ...settings, featuredIds: ['2'], bannerIds: [] })
   const detail = { status: 'completed', tracking: '1234', carrier: 'test', memo: '비공개' }
+  await api(orders + '/' + receipt.id, 'PATCH', { status: 'confirmed' })
   await api(orders + '/' + receipt.id, 'PATCH', detail)
   assert.equal((await api(orders)).orders[0].memo, detail.memo)
   assert.deepEqual(await api('/api/orders', 'POST', order, 201), receipt)
@@ -352,7 +354,9 @@ test('Cloudflare rate-limits sign-in and checkout independently and rejects expi
   sqlite.exec('UPDATE admin_grants SET expires=0')
   assert.equal((await raw(orders, 'GET', undefined, '', { cookie })).status, 401)
   assert.equal((await raw(login, 'POST', credentials)).status, 429)
-  assert.equal((await raw('/api/orders', 'POST', order)).status, 201)
+  const p = production.products[0]
+  const checkout = { ...order, items: [{ productId: p.id, option: p.options[0] || '', price: p.price, quantity: 1 }] }
+  assert.equal((await raw('/api/orders', 'POST', checkout)).status, 201)
   assert.equal((await raw('/api/orders', 'POST', order)).status, 429)
   assert.equal((await raw('/api/catalog')).status, 200)
 })
@@ -430,4 +434,48 @@ test('R2 banner assets become public only for published, available campaigns', a
   assert.equal(await access(image), 401)
   await api(route, 'PATCH', { action: 'remove', ids: [album.id] })
   assert.deepEqual((await api(route)).settings.banners, [])
+})
+
+test('D1 upgrades only the untouched demo once under concurrent traffic, including a recoverable backup', async t => {
+  const { sqlite, api } = setup(t, cloudflare)
+  const insert = sqlite.prepare('INSERT INTO catalog(id,revision,payload) VALUES(1,7,?)')
+  const before = JSON.stringify(seed)
+  insert.run(before)
+  const reads = await Promise.all([api('/api/catalog'), api('/api/catalog')])
+  for (const data of reads) assert.deepEqual(data, production)
+  assert.equal(sqlite.prepare('SELECT payload FROM catalog WHERE id=-20261218').get().payload, before)
+  assert.equal(sqlite.prepare('SELECT revision FROM catalog WHERE id=1').get().revision, 8)
+  const edited = structuredClone(seed)
+  edited.products[0].visible = false
+  sqlite.prepare('UPDATE catalog SET payload=?,revision=9 WHERE id=1').run(JSON.stringify(edited))
+  assert.equal((await api('/api/catalog')).products.length, 99)
+  assert.equal(sqlite.prepare('SELECT revision FROM catalog WHERE id=1').get().revision, 9)
+})
+
+test('order flow requires confirmation, rejects stale edits and cannot restore invalid editions or hidden products', async t => {
+  const { api, auth } = setup(t)
+  await auth()
+  const path = products + '/' + album.id
+  await api(path, 'PUT', { ...album, stock: 3 })
+  const receipt = await api('/api/orders', 'POST', order, 201)
+  const route = orders + '/' + receipt.id
+  const transition = (status, expectedVersion, code = 200) =>
+    api(route, 'PATCH', { status, expectedVersion }, code)
+  await transition('completed', 0, 409)
+  await transition('confirmed', 0)
+  await transition('completed', 0, 409)
+  await transition('completed', 1)
+  await transition('cancelled', 2)
+  await transition('completed', 3, 409)
+  await api('/api/admin/catalog', 'PATCH', { action: 'hide', ids: [album.id] })
+  await transition('confirmed', 3, 409)
+  await api(path, 'PUT', { ...album, stock: 3, options: ['changed'], optionCoverIndexes: {} })
+  await transition('new', 3, 409)
+  const saved = (await api(orders)).orders[0]
+  assert.equal(saved.status, 'cancelled')
+  assert.equal(saved.history.length, 3)
+  assert.equal((await api('/api/admin/catalog')).products.find(p => p.id === album.id).stock, 3)
+  await api(path, 'PUT', { ...album, stock: 3 })
+  await transition('new', 3)
+  assert.equal((await api('/api/admin/catalog')).products.find(p => p.id === album.id).stock, 1)
 })

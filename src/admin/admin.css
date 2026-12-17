@@ -895,7 +895,7 @@
     width: 58px;
   }
   .adm-info {
-    grid-template-columns: 65px minmax(0, 1fr);
+    grid-template-columns: max-content minmax(0, 1fr);
   }
 }
 @media (max-width: 390px) {

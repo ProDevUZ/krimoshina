@@ -46,7 +46,7 @@ Frontendni tezkor yangilash uchun `npm run dev:api` va boshqa terminalda `npm ru
 
 ## Tahlil va o‘zgarishlar
 
-2026-yil 16-dekabrda GitHub’dagi ProDevUZ/krimoshina repozitoriysida branch yo‘q edi. Loyiha manbasi sifatida oldingi ONBEAT-Sites.zip arxivi olindi. Uning asl testlaridan 4 tasi o‘tdi. Lokal Git tarixida `archive/onbeat-sites` manbani, `redesign/pink-rush` yangi versiyani saqlaydi. ZIP faqat yangi versiya va uning yig‘ilgan mijoz qismini o‘z ichiga oladi.
+Loyiha ONBEAT-Sites.zip arxivi asosida ishlab chiqilgan. Joriy kod [ProDevUZ/krimoshina](https://github.com/ProDevUZ/krimoshina/tree/main) repozitoriysining `main` branchida saqlanadi.
 
 | Qism | Asl nusxa | Yangi versiya |
 | --- | --- | --- |
@@ -71,20 +71,31 @@ Eski sakkizta mahsulotning ID, narx, variant, holat va dastlabki rasmlari saqlan
 
 `wrangler.jsonc` faylida `onbeat` Worker, `onbeat-db` D1 bazasi va `onbeat-media` R2 Standard ombori bog‘langan. Cloudflare uchun `worker/cloudflare.js` ishlaydi. Frontend va boshlang‘ich katalog rasmlari `dist-cloudflare/` orqali tarqatiladi. Admin yuklagan rasmlar yopiq R2 omboriga yoziladi. Worker do‘konda ko‘rinmaydigan rasmlarni faqat administrator sessiyasi bilan qaytaradi. Birinchi ishga tushishda bo‘sh baza 100 ta mahsulot va 10 ta toifa bilan to‘ldiriladi. Keyingi deploylar D1 katalogidagi tahrirlarni saqlaydi.
 
-### Mavjud do‘konni yangilash
+### GitHub orqali avtomatik deploy
 
-Node.js 24 bilan loyiha ildizida quyidagi buyruqlarni bajaring. Wrangler oynasida ONBEAT resurslari saqlanadigan hisobni tanlang. `--remote` faqat jonli D1 uchun ishlatiladi. Migratsiya vositasi avval qo‘llangan SQL fayllarini takrorlamaydi.
+`main` branchiga push qilinganda yoki pull request shu branchga birlashtirilganda [GitHub Actions](https://github.com/ProDevUZ/krimoshina/actions/workflows/deploy.yml) ishga tushadi. Boshqa branchlarga push qilish jonli saytni o‘zgartirmaydi.
+
+1. Node.js 24 muhitida `npm ci` kutubxonalarni o‘rnatadi. `npm run ci:cloudflare` testlarni bajaradi, TypeScript kodini tekshiradi va saytni yig‘adi.
+2. Tekshiruvlar o‘tsa va commit hali ham `main`ning so‘nggi versiyasi bo‘lsa, Wrangler mavjud `onbeat` Worker’ini yangilaydi.
+3. `scripts/verify-cloudflare.mjs` bosh sahifadagi `X-Onbeat-Commit` sarlavhasini, katalog API javobini va sessiyasiz buyurtmalar ro‘yxati yopiq ekanini tekshiradi. Deploydan keyingi tekshiruv xatosi avtomatik ravishda oldingi versiyani tiklamaydi.
+
+GitHub’dagi `production` muhiti faqat `main` uchun ochiq. `CLOUDFLARE_ACCOUNT_ID` va `CLOUDFLARE_API_TOKEN` shu muhitning Actions secrets bo‘limida saqlanadi. Tokenni yangilashda Cloudflare’da `onbeat → Settings → Builds → API token for external CI/CD` orqali faqat shu Worker uchun `Individual Workers Editor` huquqini tanlang. Admin paroli va `ONBEAT_ADMIN_HASH` GitHub’ga yuborilmaydi.
+
+### D1 migratsiyasi va qo‘lda deploy
+
+Avtomatik deploy D1 migratsiyalarini bajarmaydi. Sxema o‘zgarsa, amaldagi versiya bilan mos migratsiyani unga bog‘liq kodni `main`ga yuborishdan avval qo‘llang. Zarurat tug‘ilganda qo‘lda deploy qilish uchun ham quyidagi buyruqlardan foydalanish mumkin. `--remote` jonli D1 bazasiga murojaat qiladi.
 
 ```sh
 npm ci
 npm test
 npx wrangler login --scopes account:read user:read workers_scripts:write d1:write
 npx wrangler d1 migrations apply onbeat-db --remote
+# Faqat qo‘lda deploy kerak bo‘lsa
 npm run deploy:cloudflare
 npx wrangler logout
 ```
 
-`npm run build:cloudflare` va `npx wrangler deploy --dry-run` fayllarni internetga chiqarmasdan tekshiradi. Jonli yangilashdan so‘ng `/api/catalog`, `/catalog`, `/product/9` va `/admin` sahifalarini tekshiring. `/api/admin/orders` sessiyasiz 401 qaytarishi kerak. GitHub orqali avtomatik deploy sozlanmagan.
+`npm run build:cloudflare` va `npx wrangler deploy --dry-run` fayllarni internetga chiqarmasdan tekshiradi. Qo‘lda yangilashdan so‘ng `/api/catalog`, `/catalog`, `/product/9` va `/admin` sahifalarini tekshiring. `/api/admin/orders` sessiyasiz 401 qaytarishi kerak.
 
 ### Kirish va saqlash
 

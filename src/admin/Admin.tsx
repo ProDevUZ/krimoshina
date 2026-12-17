@@ -1,10 +1,16 @@
 import { useEffect, useState } from 'react'
 import {
+  ChartColumn,
+  LayoutDashboard,
+  SlidersHorizontal,
+  Trash2,
+  Users,
   Check,
   ChevronLeft,
   Disc3,
   Eye,
   EyeOff,
+  ExternalLink,
   ListOrdered,
   LockKeyhole,
   LogOut,
@@ -15,17 +21,27 @@ import {
   X,
 } from 'lucide-react'
 import type { Catalog, Order } from '../types'
+import { productUrl, url } from '../nav'
 import { Categories } from './Categories'
 import { type Filters, OrderDetail, Orders } from './Orders'
-import { ProductEditor, Products } from './Products'
+import type { CatalogChange } from '../management'
+import { Dashboard, Customers, Reports } from './Insights'
+import { allProducts, ProductList } from './ProductList'
+import { Display } from './Display'
+import { ProductEditor } from './Products'
 import { ApiError, type Controls, Empty, Heading, message, request, Spinner } from './ui'
 import { storefront, useAdminRoute } from './navigation'
 import './admin.css'
+import './workspace.css'
 
 const sections = [
-  { id: 'orders', label: '주문 관리', icon: ListOrdered },
-  { id: 'products', label: '상품 관리', icon: Disc3 },
-  { id: 'categories', label: '카테고리', icon: Tags },
+  { id: 'dashboard', label: '대시보드', short: '홈', icon: LayoutDashboard },
+  { id: 'orders', label: '주문 관리', short: '주문', icon: ListOrdered },
+  { id: 'products', label: '상품 관리', short: '상품', icon: Disc3 },
+  { id: 'categories', label: '카테고리', short: '분류', icon: Tags },
+  { id: 'customers', label: '고객 내역', short: '고객', icon: Users },
+  { id: 'reports', label: '판매 분석', short: '분석', icon: ChartColumn },
+  { id: 'display', label: '스토어 설정', short: '설정', icon: SlidersHorizontal },
 ] as const
 
 type Data = { catalog: Catalog; orders: Order[] }
@@ -123,7 +139,7 @@ function Workspace({ initial, leave }: { initial: Data; leave: (expired: boolean
   const [busy, setBusy] = useState(false)
   const [dirty, setDirty] = useState(false)
   const [orderFilters, setOrderFilters] = useState<Filters>({ status: 'all', text: '' })
-  const [productQuery, setProductQuery] = useState('')
+  const [productFilters, setProductFilters] = useState(allProducts)
   const { page, mayLeave, navigate, afterSave } = useAdminRoute(busy, dirty, () => {
     setDirty(false)
     setNotice(null)
@@ -160,15 +176,36 @@ function Workspace({ initial, leave }: { initial: Data; leave: (expired: boolean
     },
   }
 
+  function update(body: CatalogChange, done?: () => void) {
+    controls.run(async () => {
+      const next = await request<Catalog>('catalog', 'PATCH', body)
+      setData({ catalog: next, orders })
+      setDirty(false)
+      done?.()
+    }, '변경 사항을 저장했습니다.')
+  }
+  const openOrder = (slug: string) => navigate({ tab: 'orders', slug })
+  const openProduct = (slug: string) => navigate({ tab: 'products', slug })
+  const refresh = (
+    <button className="adm-btn adm-outline" aria-label="새로고침" title="새로고침" disabled={busy}
+      onClick={() => controls.run(async () => setData(await loadData()), '새로고침했습니다.')}>
+      {busy ? <Spinner /> : <RefreshCw size={16} />}
+    </button>
+  )
+  const add = <button className="adm-btn" disabled={busy} onClick={() => openProduct('new')}>
+    <Plus size={17} />상품 등록
+  </button>
+  const pending = orders.filter((order) => order.status === 'new').length
   return (
-    <>
+    <div className="adm-shell">
       <header className="adm-head">
         <div className="adm-wrap">
           <Brand />
           <nav aria-label="관리자 메뉴">
-            {sections.map(({ id, label, icon: Icon }) => (
+            {sections.map(({ id, label, short, icon: Icon }) => (
               <button
                 key={id}
+                aria-label={label}
                 disabled={busy}
                 aria-current={page.tab === id ? 'page' : undefined}
                 onClick={() => {
@@ -176,7 +213,8 @@ function Workspace({ initial, leave }: { initial: Data; leave: (expired: boolean
                 }}
               >
                 <Icon size={18} aria-hidden="true" />
-                {label}
+                <span>{label}</span><span>{short}</span>
+                {id === 'orders' && pending > 0 && <b>{pending}</b>}
               </button>
             ))}
           </nav>
@@ -209,6 +247,43 @@ function Workspace({ initial, leave }: { initial: Data; leave: (expired: boolean
         </div>
       </header>
       <main className="adm-wrap adm-content">
+        {page.tab === 'dashboard' && (
+          <>
+            <Heading title="운영 현황">
+              <div className="adm-tools">
+                <time>{new Date().toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'full' })}</time>
+                {refresh}{add}
+              </div>
+            </Heading>
+            <Dashboard catalog={catalog} orders={orders} open={openOrder} edit={openProduct}
+              display={() => navigate({ tab: 'display' })} reports={() => navigate({ tab: 'reports' })}
+              seeProducts={(patch) => {
+                setProductFilters({ ...allProducts, ...patch })
+                navigate({ tab: 'products' })
+              }}
+              seeOrders={(onlyNew) => {
+                setOrderFilters({ text: '', status: onlyNew ? 'new' : 'all' })
+                navigate({ tab: 'orders' })
+              }}
+            />
+          </>
+        )}
+        {page.tab === 'customers' && <>
+          <Heading title="고객 내역">{refresh}</Heading>
+          <Customers orders={orders} open={openOrder} />
+        </>}
+        {page.tab === 'reports' && <>
+          <Heading title="판매 분석">{refresh}</Heading>
+          <Reports orders={orders} seeDay={(date) => {
+            setOrderFilters({ status: 'all', text: '', from: date, until: date })
+            navigate({ tab: 'orders' })
+          }} />
+        </>}
+        {page.tab === 'display' && <Display
+          key={JSON.stringify(catalog.settings)}
+          catalog={catalog} controls={controls}
+          save={(settings) => update({ action: 'settings', settings })}
+        />}
         {page.tab === 'missing' && (
           <Empty>
             페이지를 찾을 수 없습니다.
@@ -254,7 +329,7 @@ function Workspace({ initial, leave }: { initial: Data; leave: (expired: boolean
                 orders={orders}
                 filters={orderFilters}
                 onFilter={setOrderFilters}
-                onOpen={(order) => navigate({ tab: 'orders', slug: order })}
+                onOpen={openOrder}
               />
             </>
           ))}
@@ -267,7 +342,16 @@ function Workspace({ initial, leave }: { initial: Data; leave: (expired: boolean
               </button>
               {product || page.slug === 'new' ? (
                 <>
-                  <Heading title={product ? '상품 수정' : '상품 등록'} />
+                  <Heading title={product ? '상품 수정' : '상품 등록'}>
+                    {product && <div className="adm-tools">
+                      {product.visible && <a className="adm-more" target="_blank" rel="noopener"
+                        href={url(productUrl(product.id))}><ExternalLink size={15} />상품 보기</a>}
+                      <button className="adm-danger" disabled={busy} onClick={() => {
+                        if (window.confirm('‘' + product.name + '’ 상품을 영구 삭제할까요? 기존 주문 내역은 유지됩니다.'))
+                          update({ action: 'remove', ids: [product.id] }, () => afterSave({ tab: 'products' }))
+                      }}><Trash2 size={16} />상품 삭제</button>
+                    </div>}
+                  </Heading>
                   <ProductEditor
                     key={page.slug}
                     categories={catalog.categories}
@@ -278,7 +362,7 @@ function Workspace({ initial, leave }: { initial: Data; leave: (expired: boolean
                         ? catalog.products.map((entry) => (entry.id === saved.id ? saved : entry))
                         : [saved, ...catalog.products]
                       setData({ catalog: { ...catalog, products }, orders })
-                      setProductQuery('')
+                      if (!product) setProductFilters(allProducts)
                       afterSave({ tab: 'products' })
                     }}
                   />
@@ -289,25 +373,22 @@ function Workspace({ initial, leave }: { initial: Data; leave: (expired: boolean
             </>
           ) : (
             <>
-              <Heading title="상품 관리">
-                <button className="adm-btn" onClick={() => navigate({ tab: 'products', slug: 'new' })}>
-                  <Plus size={18} />
-                  상품 등록
-                </button>
-              </Heading>
-              <Products
-                catalog={catalog}
-                text={productQuery}
-                onSearch={setProductQuery}
-                onOpen={(id) => navigate({ tab: 'products', slug: id })}
-              />
+              <Heading title="상품 관리">{add}</Heading>
+              <ProductList catalog={catalog} filters={productFilters} onFilter={setProductFilters}
+                onOpen={openProduct} update={update} busy={busy} />
             </>
           ))}
         {page.tab === 'categories' && (
           <>
             <Heading title="카테고리" />
             <Categories
+              key={catalog.categories.length}
               list={catalog.categories}
+              products={catalog.products}
+              remove={(category) => {
+                if (window.confirm('‘' + category.name + '’ 카테고리를 삭제할까요?'))
+                  update({ action: 'removeCategory', id: category.id }, () => setProductFilters(allProducts))
+              }}
               controls={controls}
               onUpdate={(categories) => setData({ catalog: { ...catalog, categories }, orders })}
             />
@@ -323,7 +404,7 @@ function Workspace({ initial, leave }: { initial: Data; leave: (expired: boolean
           </button>
         </div>
       )}
-    </>
+    </div>
   )
 }
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronRight, Heart, House, LayoutGrid, Menu, Search, ShoppingBag, X } from 'lucide-react'
+import { ChevronDown, ChevronRight, Heart, House, Menu, Search, X } from 'lucide-react'
+import { Categories, ShoppingBag } from './storeIcons'
 import { Brand } from './parts'
 import { Link, listing, navigate, productUrl } from './nav'
 import { matches, useStore, won } from './state'
@@ -107,7 +108,11 @@ export function Header({ page }: { page: URL }) {
           <Brand />
           <nav aria-label="스토어" className="top-nav">
             {nav.slice(0, 6)}
-            {nav.length > 6 && <button onClick={() => open('menu')}>더보기</button>}
+            {nav.length > 6 && (
+              <button onClick={() => open('menu')}>
+                더보기 <ChevronDown size={15} aria-hidden="true" />
+              </button>
+            )}
           </nav>
           <div className="utilities">
             <button className="icon-btn" onClick={() => open('search')} aria-label="검색 열기">
@@ -128,13 +133,13 @@ export function Header({ page }: { page: URL }) {
         {(
           [
             ['/', '홈', House],
-            ['/catalog', '카테고리', LayoutGrid],
+            ['/catalog', '카테고리', Categories],
             ['/wishlist', '찜', Heart],
             ['/cart', '장바구니', ShoppingBag],
           ] as const
         ).map(([to, label, Icon]) => (
           <Link key={to} to={to} aria-current={here === to ? 'page' : undefined}>
-            <Icon size={21} strokeWidth={1.9} />
+            <Icon size={22} aria-hidden="true" />
             {label}
             {to === '/cart' && count > 0 ? ' (' + count + ')' : ''}
           </Link>

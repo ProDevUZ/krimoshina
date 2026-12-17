@@ -1,5 +1,4 @@
 import { check } from '../server/errors.mjs'
-import { authorize } from './auth.js'
 import { bytes, json, mime, reply } from './http.js'
 import { load, uploadedPath } from './store.js'
 
@@ -40,7 +39,7 @@ export async function upload(req, bucket) {
   return json({ url: '/uploads/' + key }, 201)
 }
 
-export async function image(req, env, path, seed) {
+export async function image(req, env, path, seed, authorize) {
   const match = uploadedPath.exec(path)
   check(match, '이미지를 찾을 수 없습니다.', 404)
   // Draft images and unpublished products are readable only by authorized administrators.

@@ -1,0 +1,282 @@
+/* Admin chrome and navigation */
+.adm-shell {
+  --violet: #6251ca;
+  --lilac: #f2efff;
+  display: grid;
+  grid-template-columns: clamp(205px, 17vw, 242px) minmax(0, 1fr);
+  min-height: 100svh;
+}
+.adm-head { border-right: 1px solid var(--rule); }
+.adm-head .adm-wrap {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 46px 18px 24px;
+  overflow-y: auto;
+}
+.adm-head .adm-brand { margin: 7px 0 50px 14px; width: 137px; }
+.adm-head nav, .adm-quick { display: grid; gap: 5px; }
+.adm-quick { margin-top: auto; padding-top: 30px; }
+.adm-quick > *, .adm-head nav button {
+  position: relative;
+  padding: 0 15px;
+  justify-content: flex-start;
+  gap: 13px;
+  border-radius: 9px;
+  min-height: 47px;
+  font-weight: 600;
+  color: #524e59;
+}
+.adm-head nav button span + span { display: none; }
+.adm-head nav b {
+  background: #c50a57;
+  color: white;
+  font-size: .75rem;
+  padding: 1px 6px;
+  margin-left: auto;
+  border-radius: 20px;
+}
+.adm-head nav button:hover, .adm-quick > *:hover, .adm-pages button:hover,
+.adm-placement button:hover, .adm-bars button:hover, .adm-contacts summary:hover,
+.adm button.adm-summary-row:hover { background: var(--field); }
+.adm-head nav button[aria-current] { background: var(--lilac); color: var(--violet); font-weight: 720; }
+.adm-quick > * { font-size: .875rem; }
+.adm .adm-tools, .adm .adm-more, .adm .adm-download, .adm .adm-danger,
+.adm-pages, .adm-batch, .adm-batch label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.adm-tools time { margin-right: 12px; color: var(--quiet); font-size: .875rem; }
+.adm-tools .adm-btn.adm-outline { width: 44px; padding: 0; border-radius: 50%; }
+.adm-heading .adm-btn:not(.adm-outline) { border-radius: 32px; }
+.adm .adm-more, .adm .adm-download, .adm .adm-danger {
+  min-height: 42px;
+  color: var(--violet);
+  font-size: .875rem;
+  font-weight: 660;
+  gap: 4px;
+}
+.adm .adm-danger { color: #b20c42; min-width: 40px; justify-content: center; }
+.adm .adm-more:hover, .adm .adm-download:hover, .adm .adm-danger:hover { text-decoration: underline; }
+.adm .adm-danger:hover { background: #fff3f7; }
+.adm .adm-content { min-width: 0; }
+
+/* Overview and sales */
+.adm-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr 1fr;
+  border-block: 1px solid var(--rule);
+  padding-block: 23px;
+  margin-bottom: 32px;
+}
+.adm-metrics > :is(button, div) {
+  padding-inline: clamp(14px, 2.4vw, 40px);
+  color: var(--quiet);
+  font-weight: 580;
+  text-align: left;
+  font-size: .9375rem;
+}
+.adm-metrics > :first-child { padding-left: 0; }
+.adm-metrics > * + * { border-left: 1px solid var(--rule); }
+.adm-metrics span { display: flex; align-items: center; gap: 6px; }
+.adm-metrics strong {
+  display: block;
+  margin-top: 6px;
+  font-size: clamp(1.625rem, 2.5vw, 2.25rem);
+  line-height: 1.2;
+  color: var(--ink);
+  letter-spacing: -.055em;
+}
+.adm-metrics > button:first-child strong { color: #d90e63; }
+.adm-metrics button:hover span, .adm-records button:hover b { color: var(--violet); }
+.adm-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 28%);
+  gap: 30px 4%;
+  grid-template-areas: "drops mix" "recent mix";
+}
+.adm-drops { grid-area: drops; }
+.adm-mix { grid-area: mix; }
+.adm-recent { grid-area: recent; }
+.adm-section-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.adm-section-title h2 { font-size: 1.28rem; }
+.adm-drops h2 { letter-spacing: -.06em; font-weight: 820; }
+.adm-drops h2::after { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 0 12px 5px; border-radius: 50%; background: var(--accent); }
+.adm-records { display: grid; gap: 14px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.adm-records button { text-align: left; min-width: 0; }
+.adm-records img { border-radius: 9px; aspect-ratio: 1; object-fit: cover; background: var(--field); margin-bottom: 12px; }
+.adm-records b, .adm-records small, .adm-contacts summary b, .adm-placement :is(b,small),
+.adm-summary-row span :is(b,small), .adm-bars span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.adm-records small { font-size: .77rem; font-weight: 660; color: var(--violet); }
+.adm-records b { font-size: .94rem; margin-block: 2px 4px; }
+.adm-records span { font-size: .875rem; font-weight: 580; }
+.adm-bars { max-height: 510px; overflow: auto; }
+.adm-bars button {
+  display: grid;
+  grid-template-columns: 40% 1fr 27px;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  width: 100%;
+  font-weight: 550;
+  font-size: .88rem;
+  min-height: 42px;
+}
+.adm-bars b { text-align: right; }
+.adm-bars i { display: block; border-radius: 4px; height: 7px; background: var(--lilac); }
+.adm-bars i i { background: #8673df; }
+.adm-recent { border-top: 1px solid var(--rule); padding-top: 14px; }
+.adm-recent .adm-empty { min-height: 126px; padding: 18px; background: var(--field); border-radius: 12px; gap: 8px; }
+.adm-chart { display: flex; margin-block: 18px 12px; padding-bottom: 8px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #c2badf transparent; }
+.adm-chart > button { flex: 1; min-width: 0; display: grid; align-content: end; justify-items: center; height: 172px; }
+.adm-chart button:hover b { background: var(--accent); }
+.adm-chart button:hover small { color: var(--violet); }
+.adm-chart > button:focus-visible { outline-offset: -2px; }
+.adm-chart[data-range="30"] > button { min-width: 25px; }
+@media (min-width: 901px) {
+  .adm-chart[data-range="30"] > button:not(:nth-child(5n + 3)) small { color: transparent; }
+}
+@media (max-width: 900px) {
+  .adm-chart[data-range="30"] > button { min-width: 44px; }
+}
+.adm-chart b { position: relative; display: flex; justify-content: center; width: 65%; max-width: 64px; border-radius: 4px 4px 0 0; background: var(--violet); }
+.adm-chart span { position: absolute; bottom: calc(100% + 3px); font-size: .8rem; }
+.adm-chart small { width: 100%; text-align: center; white-space: nowrap; font-size: .75rem; border-top: 1px solid var(--rule); padding-top: 8px; min-height: 28px; }
+
+/* Customer, storefront and catalog controls */
+.adm-contacts { margin-top: 22px; border-top: 2px solid var(--ink); }
+.adm-contacts summary, .adm .adm-summary-row, .adm-placement {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  font-size: .93rem;
+  padding-block: 14px;
+  width: 100%;
+  border-bottom: 1px solid var(--rule);
+}
+.adm-contacts summary { grid-template-columns: minmax(0, 1fr) auto minmax(24%, max-content) auto; cursor: pointer; }
+.adm-contacts summary::-webkit-details-marker { display: none; }
+.adm-contacts summary b:nth-child(3) { text-align: right; }
+.adm-contacts details[open] summary { color: var(--violet); }
+.adm-contacts details[open] summary svg { transform: rotate(90deg); }
+.adm-summary-row img, .adm-placement img { width: 48px; aspect-ratio: 1; object-fit: cover; border-radius: 6px; }
+.adm-placement { grid-template-columns: 48px minmax(0, 1fr) repeat(3, auto); gap: 4px; }
+.adm-placement span { padding-inline: 8px; }
+.adm-placement button { display: grid; place-items: center; width: 36px; height: 42px; border-radius: 6px; }
+.adm-placement button:last-child { grid-column: 5; color: var(--violet); }
+.adm-placement:last-child { border-bottom: 0; }
+.adm-settings .adm-heading {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--paper);
+  padding-block: 10px;
+  margin-top: -10px;
+}
+.adm-cover-options { display: flex; flex-wrap: wrap; gap: 9px; padding: 10px 2px 2px; }
+.adm-option-covers legend { font-weight: 600; font-size: .9rem; padding: 0; }
+.adm-cover-options button {
+  width: 50px;
+  min-height: 50px;
+  font-size: .74rem;
+  font-weight: 600;
+  border-radius: 7px;
+  background: var(--field);
+  color: var(--quiet);
+}
+.adm-cover-options button:first-child { width: 66px; }
+.adm-cover-options img { aspect-ratio: 1; object-fit: cover; border-radius: inherit; }
+.adm-cover-options button[aria-pressed="true"] { outline: 2px solid var(--violet); outline-offset: 2px; color: var(--violet); }
+.adm-display .adm-sub { margin-bottom: 16px; }
+.adm-display { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.adm-shipment { margin-block: 20px; gap: 12px; }
+.adm-count { align-self: center; text-align: center; flex: 0 0 40px; }
+.adm-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.adm-batch { flex-wrap: wrap; font-size: .875rem; gap: 8px 16px; margin: 10px 0; }
+.adm-batch label { min-height: 44px; cursor: pointer; font-weight: 600; }
+.adm-batch .adm-select select { height: 42px; font-size: .9rem; }
+.adm-batch .adm-download { margin-left: auto; }
+.adm-dates input { border: 1px solid var(--rule); border-radius: var(--radius); height: 42px; padding-inline: 8px; background: white; }
+.adm :is(.adm-batch,.adm-select-row) input[type="checkbox"] { margin: 0; width: 18px; height: 18px; accent-color: var(--violet); cursor: pointer; }
+.adm-select-row { display: grid; grid-template-columns: 34px minmax(0, 1fr); }
+.adm-select-row label { display: flex; align-items: center; cursor: pointer; border-bottom: 1px solid var(--rule); }
+.adm-products .adm-list-label { padding-left: 52px; }
+.adm-pages { justify-content: center; margin-top: 24px; }
+.adm-pages button { min-width: 40px; min-height: 42px; border-radius: 8px; font-size: .9rem; font-weight: 600; }
+.adm-pages button[aria-current] { background: var(--ink); color: white; }
+
+@media (max-width: 1180px) {
+  .adm-overview { grid-template-columns: minmax(0, 1fr) 235px; column-gap: 3%; }
+  .adm-records { gap: 10px; }
+}
+@media (max-width: 1050px) {
+  .adm-shell { display: block; }
+  .adm-head { border: 0; border-bottom: 1px solid var(--rule); }
+  .adm-head .adm-wrap {
+    width: min(94%, 950px);
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    height: auto;
+    padding: 0;
+    overflow: visible;
+  }
+  .adm-head .adm-brand { margin: 0; width: 122px; }
+  .adm-head nav { width: 100%; order: 3; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; }
+  .adm-head nav button { justify-content: center; padding: 0; gap: 7px; border-radius: 9px 9px 0 0; min-height: 50px; }
+  .adm-head nav b { position: absolute; right: 12%; top: 6px; width: 7px; height: 7px; padding: 0; overflow: hidden; font-size: 0; }
+  .adm-quick { display: flex; gap: 14px; padding: 0; margin: 0 0 0 auto; height: 62px; }
+  .adm-quick > * { padding: 0; gap: 6px; }
+  .adm-products .adm-list-label { padding-left: 40px; }
+}
+@media (max-width: 820px) {
+  .adm-display, .adm-overview { grid-template-columns: minmax(0, 1fr); }
+  .adm-overview { grid-template-areas: "drops" "recent" "mix"; gap: 26px; }
+  .adm-head nav button { flex-direction: column; gap: 2px; font-size: .78rem; min-height: 54px; }
+  .adm-head nav button span { display: none; }
+  .adm-head nav button span + span { display: block; }
+  .adm-heading { margin-bottom: 24px; }
+  .adm-tools time, .adm-quick button span { display: none; }
+  .adm-quick button { width: 40px; }
+}
+@media (max-width: 700px) {
+  .adm-metrics { grid-template-columns: 1fr 1.2fr; padding-block: 17px; gap: 20px 0; margin-bottom: 18px; }
+  .adm-metrics > :nth-child(3) { border: 0; padding-left: 0; }
+  .adm-metrics > :is(button, div) { font-size: .875rem; }
+  .adm-records { display: flex; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 0 8px; }
+  .adm-records button { flex: 0 0 min(35%, 145px); scroll-snap-align: start; }
+  .adm-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .adm-batch { gap: 6px 10px; }
+  .adm-batch .adm-select { max-width: 48%; }
+  .adm-dates label { flex-direction: column; align-items: flex-start; flex: 1; min-width: 125px; }
+  .adm-dates input { width: 100%; min-width: 0; }
+  .adm-chart span { font-size: .65rem; }
+  .adm-period > span:nth-child(2) { order: 3; width: 100%; font-size: .8rem; color: var(--quiet); }
+  .adm-contacts summary, .adm .adm-summary-row { gap: 8px; font-size: .86rem; }
+  .adm-summary-row img { width: 36px; }
+  .adm-summary-row > svg { display: none; }
+  .adm-contacts summary small, .adm-summary-row small { font-size: .75rem; }
+  .adm-pages { gap: 2px; }
+}
+@media (max-width: 420px) {
+  .adm-select-row { grid-template-columns: 28px minmax(0, 1fr); }
+  .adm-batch .adm-select select { padding-left: 8px; }
+  .adm-categories .adm-select { flex-basis: 68px; }
+  .adm-categories .adm-actions { gap: 6px; }
+  .adm-placement { gap: 1px; }
+  .adm-quick { gap: 6px; }
+  .adm-head .adm-brand { width: 108px; }
+  .adm-tools { gap: 4px; }
+  .adm-tools .adm-btn { padding-inline: 10px; }
+}

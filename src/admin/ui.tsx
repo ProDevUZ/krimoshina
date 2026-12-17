@@ -122,7 +122,6 @@ export function SelectField({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         disabled={disabled}
-        required
       >
         {children}
       </select>
@@ -133,4 +132,26 @@ export function SelectField({
 
 export function Empty({ children }: { children: ReactNode }) {
   return <div className="adm-empty">{children}</div>
+}
+
+export function Pagination({ page, total, onPage }: {
+  page: number
+  total: number
+  onPage: (page: number) => void
+}) {
+  if (total < 2) return null
+  const start = Math.max(1, Math.min(page - 2, total - 4))
+  const go = (n: number) => {
+    onPage(n)
+    window.scrollTo(0, 0)
+  }
+  return (
+    <nav aria-label="페이지" className="adm-pages">
+      <button disabled={page === 1} onClick={() => go(page - 1)}>이전</button>
+      {Array.from({ length: Math.min(total, 5) }, (_, i) => start + i).map((n) => (
+        <button key={n} aria-current={page === n ? 'page' : undefined} onClick={() => go(n)}>{n}</button>
+      ))}
+      <button disabled={page === total} onClick={() => go(page + 1)}>다음</button>
+    </nav>
+  )
 }

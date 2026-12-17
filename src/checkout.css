@@ -10,10 +10,66 @@
 }
 .purchase h1,
 .purchase-ticket h1 {
+  font-family: var(--title-font);
   font-size: clamp(1.85rem, 3vw, 2.6rem);
-  font-weight: 820;
-  letter-spacing: -0.055em;
+  font-weight: 750;
+  letter-spacing: -0.045em;
   line-height: 1.25;
+}
+.purchase-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--ink);
+}
+.order-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 550;
+}
+.order-progress li,
+.order-progress li > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.order-progress li + li::before {
+  content: '';
+  width: clamp(8px, 1.6vw, 22px);
+  height: 1px;
+  margin-right: 1px;
+  background: #cfccd1;
+}
+.order-progress li[aria-current] {
+  color: var(--ink);
+  font-weight: 780;
+}
+.order-progress li[aria-current] svg {
+  width: 16px;
+  color: var(--pink);
+}
+.order-progress .lucide-check {
+  color: var(--violet);
+}
+.order-progress li > span {
+  line-height: 1.3;
+}
+.order-progress li i {
+  width: 6px;
+  height: 6px;
+  border: 1px solid #8c8992;
+  border-radius: 50%;
 }
 .purchase-split {
   display: grid;
@@ -40,6 +96,25 @@
 .purchase aside h2 {
   padding-bottom: 20px;
   border-bottom: 1px dashed #c6c3ca;
+}
+.checkout-summary h2 small {
+  margin-left: 4px;
+  color: var(--violet);
+  font-size: .8em;
+}
+.checkout-option {
+  color: #92224e;
+  font-weight: 680;
+}
+.checkout-more summary {
+  color: var(--violet);
+  cursor: pointer;
+  padding-block: 13px;
+  font-size: .875rem;
+  font-weight: 650;
+}
+.checkout-more {
+  border-bottom: 1px solid var(--line);
 }
 .purchase-amount {
   display: flex;
@@ -70,6 +145,7 @@
   opacity: 0.45;
 }
 .purchase-back {
+  color: var(--violet);
   width: fit-content;
   display: block;
   font-size: 0.925rem;
@@ -232,6 +308,10 @@
   color: #bc0854;
   margin-bottom: 10px;
 }
+.purchase-ticket .order-progress {
+  justify-content: center;
+  margin-bottom: 16px;
+}
 .purchase-ticket > div {
   width: min(100%, 398px);
   display: flex;
@@ -256,6 +336,26 @@
     grid-template-columns: 1fr;
   }
 }
+@media (min-width: 821px) {
+  .checkout-split {
+    grid-template-areas: 'fields summary' 'fields actions';
+    grid-template-rows: auto 1fr;
+    row-gap: 0;
+  }
+  .checkout-split > section {
+    grid-area: fields;
+  }
+  .checkout-split .checkout-summary {
+    grid-area: summary;
+    border-radius: 22px 22px 0 0;
+    padding-bottom: 0;
+  }
+  .checkout-split .purchase-actions {
+    grid-area: actions;
+    border-radius: 0 0 22px 22px;
+    padding-top: 0;
+  }
+}
 @media (max-width: 820px) {
   .purchase-split {
     grid-template-columns: minmax(0, 1fr);
@@ -268,8 +368,54 @@
     margin-top: 20px;
     gap: 18px;
   }
+  .order-progress li[aria-current] > span {
+    color: white;
+    background: var(--ink);
+    border-radius: 99px;
+    padding: 7px 12px;
+    gap: 6px;
+  }
+  .order-progress li[aria-current] svg {
+    color: #ff83b6;
+  }
+  .purchase .checkout-summary {
+    padding: 16px 18px;
+    background: #fff9fc;
+    border: 1px solid #e7cdd9;
+    border-radius: 16px;
+  }
+  .purchase .checkout-summary h2 {
+    font-size: 1rem;
+    padding-bottom: 0;
+    border: 0;
+  }
+  .checkout-summary .basket-items.compact li {
+    grid-template-columns: 60px minmax(0, 1fr) auto;
+    padding-block: 12px;
+  }
+  .checkout-summary .purchase-amount {
+    padding: 11px 0 2px;
+    font-size: .875rem;
+  }
+  .checkout-summary .purchase-amount b {
+    font-size: 1.45rem;
+  }
+  .purchase .checkout-summary > p {
+    font-size: .8125rem;
+  }
+  .checkout-split .purchase-actions {
+    padding: 0;
+    background: transparent;
+  }
+  .checkout-split .purchase-actions .btn {
+    margin-top: 8px;
+  }
 }
 @media (max-width: 540px) {
+  .purchase-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
   .basket-items li {
     grid-template-columns: 68px 1fr auto;
     padding-block: 18px;

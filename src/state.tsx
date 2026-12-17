@@ -1,11 +1,11 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Catalog, CartLine, Product } from './types'
+import { defaults } from './display'
 import { isDemo } from './nav'
 
 export function won(n: number) {
   return n.toLocaleString('ko-KR') + '원'
 }
-export const delivery = '배송비는 주문 확인 시 별도로 안내해 드립니다.'
 export const key = isDemo ? 'ONBEAT.preview.v2.' : 'ONBEAT.v2.'
 const volatile = new Map<string, string>()
 export function read(k: string) {
@@ -120,7 +120,8 @@ function useShop(catalog: Catalog) {
   })
   const blocked = lines.some((l) => l.invalid || l.changed)
   const total = lines.reduce((n, l) => n + (l.p?.price || 0) * l.quantity, 0)
-  return { ...catalog, likes, toggle, cart, setCart, count, add, lines, total, blocked, message, toast, show }
+  const settings = catalog.settings ?? defaults
+  return { ...catalog, settings, delivery: settings.delivery, likes, toggle, cart, setCart, count, add, lines, total, blocked, message, toast, show }
 }
 const Shop = createContext<ReturnType<typeof useShop> | null>(null)
 export function StoreProvider({ catalog, children }: { catalog: Catalog; children: ReactNode }) {

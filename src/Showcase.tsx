@@ -1,15 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, Square, Play, ShoppingBag } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Square, Play } from 'lucide-react'
+import { ShoppingBag } from './storeIcons'
 import { useStore } from './state'
 import { Link, productUrl } from './nav'
 import { previewTrack } from './audio'
 
-const releases = [
-  { id: '9', name: 'Pink Rush', art: 'rush', tag: '4th Mini Album' },
-  { id: '2', name: 'VOLT', art: 'volt', tag: '2nd Full Album' },
-  { id: '1', name: 'Blue Hour', art: 'sky', tag: '3rd Mini Album' },
-  { id: '6', name: 'Love Letter', art: 'love', tag: '1st Single Album' },
-]
+import { activeBanners } from './display'
 
 export function Spark({ className = '' }: { className?: string }) {
   return (
@@ -92,15 +88,7 @@ function Player({ id, title, cover }: { id: string; title: string; cover: string
 }
 
 export function Showcase() {
-  const { products } = useStore()
-  const list = releases.flatMap((r) => {
-    const p = products.find(
-      (item) => item.id === r.id && item.available && item.name.toLowerCase().includes(r.name.toLowerCase()),
-    )
-    const image = p?.images.find((src) => src.endsWith('/' + r.art + '.webp'))
-    const mobile = p?.images.find((src) => src.endsWith('/' + r.art + '-mobile.webp'))
-    return p && image ? [{ ...r, artist: p.artist, cover: p.images[0], image, mobile }] : []
-  })
+  const list = activeBanners(useStore())
   const [slide, setSlide] = useState(0)
   const touch = useRef([0, 0])
   if (!list.length) return null

@@ -1,4 +1,8 @@
 // Imported only by the standalone preview. Nothing here contacts the live store.
+import { inheritCovers, upgradeSeedCovers, validCoverIndexes, variantCover } from './variantCover'
+import { HttpError } from '../server/errors.mjs'
+import { changeCatalog, orderMetadata } from './management'
+import { publicCatalog } from './display'
 import type { CartLine, Catalog, Category, Order, Product } from './types'
 
 interface Snapshot extends Catalog {
@@ -86,7 +90,8 @@ function placeOrder(state: Snapshot, body: Record<string, unknown>) {
       '상품 옵션을 다시 선택해 주세요.',
       409,
     )
-    return { ...line, artist: p.artist, name: p.name, image: p.images[0] }
+    const image = variantCover(p, line.option) ?? p.images[0]
+    return { ...line, artist: p.artist, name: p.name, image }
   })
   const id = 'OB-' + crypto.randomUUID().replaceAll('-', '').slice(0, 12).toUpperCase()
   const total = snapshot.reduce((sum, item) => sum + item.quantity * item.price, 0)
@@ -130,6 +135,8 @@ function productInput(
     )
     return images.get(src) ?? src
   })
+  const covers = body.optionCoverIndexes
+  check(covers === undefined || validCoverIndexes(covers, names, photos.length), '옵션별 표지 이미지를 확인해 주세요.')
   return {
     id,
     artist: field(body.artist, 80),
@@ -140,6 +147,7 @@ function productInput(
     available,
     categoryId,
     options: names,
+    ...(covers !== undefined && { optionCoverIndexes: covers }),
     images: photos,
   }
 }
@@ -254,6 +262,7 @@ export function installDemo(catalog: Catalog): void {
       return key
     }),
   }))
+  const originals = new Map(products.map((p) => [p.id, p]))
   const transact = repository({ products, categories: catalog.categories, orders: [] })
   const image = (src: string) => files.get(src) ?? src
   const expandProduct = (p: Product) => ({ ...p, images: p.images.map(image) })
@@ -309,11 +318,11 @@ export function installDemo(catalog: Catalog): void {
         return Response.json({ ok: true })
       }
       return await transact(method !== 'GET', (data) => {
-        if (route === 'GET /api/catalog' || route === 'GET /api/admin/catalog') {
-          return Response.json({
-            categories: data.categories,
-            products: data.products.filter((p) => admin || p.visible).map(expandProduct),
-          })
+        data.products = data.products.map((p) => upgradeSeedCovers(p, originals.get(p.id)))
+        if (route === 'PATCH /api/admin/catalog') Object.assign(data, changeCatalog(data, body))
+        if (route === 'GET /api/catalog' || route === 'GET /api/admin/catalog' || route === 'PATCH /api/admin/catalog') {
+          const { categories, products, settings } = admin ? data : publicCatalog(data)
+          return Response.json({ categories, products: products.map(expandProduct), settings })
         }
         if (route === 'POST /api/orders') return Response.json(placeOrder(data, body), { status: 201 })
         if (route === 'GET /api/admin/orders')
@@ -324,6 +333,7 @@ export function installDemo(catalog: Catalog): void {
           check(order, '주문을 찾을 수 없습니다.', 404)
           check(['new', 'confirmed', 'completed', 'cancelled'].includes(body.status))
           order.status = body.status
+          Object.assign(order, orderMetadata(body))
           return Response.json(expandOrder(order))
         }
         if (route === 'POST /api/admin/categories') {
@@ -338,7 +348,10 @@ export function installDemo(catalog: Catalog): void {
         }
         if (route === 'POST /api/admin/products' || /^PUT \/api\/admin\/products\/[^/]+$/.test(route)) {
           const create = method === 'POST'
-          const product = productInput(body, create ? crypto.randomUUID() : id, data, refs)
+          const product = inheritCovers(
+            productInput(body, create ? crypto.randomUUID() : id, data, refs),
+            data.products.find((p) => p.id === id),
+          )
           if (create) data.products.unshift(product)
           else {
             const index = data.products.findIndex((p) => p.id === id)
@@ -351,6 +364,7 @@ export function installDemo(catalog: Catalog): void {
       })
     } catch (error) {
       if (error instanceof Response) return error
+      if (error instanceof HttpError) return Response.json({ error: error.message }, { status: error.status })
       return Response.json(
         { error: '요청을 처리할 수 없습니다. 입력 내용을 확인해 주세요.' },
         { status: 400 },

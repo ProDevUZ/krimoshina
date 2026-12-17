@@ -289,48 +289,9 @@
   width: min(1180px, 90%);
   margin-inline: auto;
 }
-.adm-head {
-  border-bottom: 1px solid var(--rule);
-}
-.adm-head .adm-wrap,
-.adm-head nav,
-.adm-quick {
-  display: flex;
-  align-items: center;
-}
 .adm-brand {
   display: block;
   width: 144px;
-}
-.adm-head nav {
-  margin-inline-start: clamp(32px, 5vw, 76px);
-  gap: clamp(20px, 3vw, 42px);
-}
-.adm-head nav button {
-  height: 82px;
-  border-bottom: 3px solid transparent;
-  margin-bottom: -1px;
-  color: var(--quiet);
-  transform: translateZ(0);
-}
-.adm-head nav button[aria-current='page'] {
-  border-bottom-color: var(--accent);
-  color: var(--ink);
-}
-.adm-head nav button:hover {
-  color: var(--ink);
-}
-.adm-quick {
-  margin-inline-start: auto;
-  gap: 22px;
-}
-.adm-quick > * {
-  font-size: 0.875rem;
-}
-.adm-quick a:hover,
-.adm-quick button:hover {
-  text-decoration: underline;
-  text-underline-offset: 5px;
 }
 .adm-content {
   padding: clamp(30px, 4vw, 58px) 0 100px;
@@ -767,13 +728,6 @@
   .adm-wrap {
     width: calc(100% - 56px);
   }
-  .adm-quick button span {
-    display: none;
-  }
-  .adm-head nav {
-    gap: 22px;
-    margin-inline-start: 34px;
-  }
   .adm-columns {
     gap: 16px;
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
@@ -790,29 +744,6 @@
 @media (max-width: 820px) {
   .adm-wrap {
     width: calc(100% - 36px);
-  }
-  .adm-head .adm-wrap {
-    flex-wrap: wrap;
-  }
-  .adm-head nav {
-    order: 3;
-    margin: 0;
-    width: 100%;
-    gap: 0;
-  }
-  .adm-head nav button {
-    flex: 1;
-    height: 48px;
-  }
-  .adm-head .adm-brand {
-    width: 128px;
-  }
-  .adm-quick {
-    height: 64px;
-    gap: 12px;
-  }
-  .adm-quick button {
-    min-width: 36px;
   }
   .adm-columns {
     grid-template-columns: minmax(0, 1fr);
@@ -831,9 +762,6 @@
   }
   .adm-status-tabs {
     margin-bottom: 28px;
-  }
-  .adm-heading {
-    margin-bottom: 24px;
   }
   .adm .adm-btn {
     padding-inline: 14px;
@@ -942,13 +870,6 @@
   }
 }
 @media (max-width: 480px) {
-  .adm-quick a {
-    gap: 6px;
-  }
-  .adm-head nav button {
-    font-size: 0.875rem;
-    gap: 6px;
-  }
   .adm-status-tabs button {
     font-size: 0.875rem;
   }
@@ -988,18 +909,6 @@
     font-size: 0.8125rem;
     padding-inline: 1px;
   }
-  .adm-head nav button {
-    gap: 5px;
-  }
-  .adm-head nav svg {
-    width: 16px;
-  }
-  .adm-quick {
-    gap: 6px;
-  }
-  .adm-head .adm-brand {
-    width: 112px;
-  }
   .adm-products .adm-row {
     padding-left: 70px;
   }
@@ -1028,4 +937,14 @@
     transition: none !important;
     animation: none !important;
   }
+}
+
+
+.adm-option-covers {
+  display: grid;
+  gap: 12px;
+}
+.adm-option-covers h3 {
+  margin: 0;
+  font-size: 1rem;
 }

@@ -1,18 +1,23 @@
 import { useState } from 'react'
-import { Check, Plus } from 'lucide-react'
-import type { Category } from '../types'
+import { Check, Plus, Trash2 } from 'lucide-react'
+import type { Category, Product } from '../types'
 import { type Controls, request, SelectField, Spinner } from './ui'
 
 export function Categories({
   list,
+  products,
+  remove,
   onUpdate,
   controls,
 }: {
   list: Category[]
+  products: Product[]
+  remove: (category: Category) => void
   onUpdate: (categories: Category[]) => void
   controls: Controls
 }) {
   const { busy, run, dirty } = controls
+  const counts = new Map(list.map((c) => [c.id, products.filter((p) => p.categoryId === c.id).length]))
   const [name, setName] = useState('')
   const [rows, setRows] = useState(list)
   function edit(next: Category[]) {
@@ -108,6 +113,10 @@ export function Categories({
                 edit(rows.map((row) => (row === item ? { ...item, name: event.target.value } : row)))
               }
             />
+            {counts.get(item.id) || rows.length === 1
+              ? <small className="adm-count">{counts.get(item.id)}개</small>
+              : <button className="adm-danger" type="button" aria-label={item.name + ' 삭제'}
+                  disabled={busy || changed(rows) || !!name} onClick={() => remove(item)}><Trash2 size={16} /></button>}
           </div>
         ))}
         <button className="adm-btn adm-large" disabled={!changed(rows) || busy}>

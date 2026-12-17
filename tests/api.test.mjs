@@ -233,6 +233,21 @@ test('separate variants, duplicate lines and products without options are priced
   )
 })
 
+test('edition covers follow options across gallery edits and are frozen on each order line', async (t) => {
+  const { call, auth } = await fixture(t)
+  await auth()
+  const path = products + '/' + album.id
+  const cloud = '/media/cloud.webp'
+  const options = { [album.options[0]]: 0, [album.options[1]]: 1 }
+  await call(path, 'PUT', { ...album, images: [...album.images, cloud], optionCoverIndexes: options })
+  const reordered = await call(path, 'PUT', { ...album, images: [cloud, ...album.images] })
+  assert.deepEqual(reordered.optionCoverIndexes, { [album.options[0]]: 1, [album.options[1]]: 0 })
+  await call(guest, 'POST', draft, 201)
+  await call(path, 'PUT', { ...album, optionCoverIndexes: {} })
+  const [order] = (await call(orders)).orders
+  assert.equal(order.items[0].image, cloud)
+})
+
 test('stored receipt survives subsequent price change, status edit and server restart', async (t) => {
   const { call, auth, restart } = await fixture(t)
   const receipt = await call(guest, 'POST', draft, 201)
@@ -313,4 +328,59 @@ test('malformed bodies are rejected without mutating orders and login attempts a
     await call(login, 'POST', { username: 'operator', password: null }, 401)
   }
   await call(login, 'POST', creds, 429)
+})
+
+test('admin catalog changes are authenticated, atomic and persist without leaking hidden products', async (t) => {
+  const { call, auth, restart } = await fixture(t)
+  const path = '/api/admin/catalog'
+  const patch = (data, status) => call(path, 'PATCH', data, status)
+  const hide = { action: 'hide', ids: ['blue', 'single'] }
+  await patch(hide, 401)
+  await auth()
+  await patch({ ...hide, ids: ['blue', 'missing'] }, 409)
+  await patch({ ...hide, ids: ['blue', 'blue'] }, 400)
+  await patch({ action: 'remove', ids: hide.ids }, 400)
+  await patch({ action: 'removeCategory', id: 'music' }, 409)
+  assert.equal((await call('/api/catalog')).products.length, 3)
+  const settings = { delivery: '안내', notice: '공지', bannerIds: [], featuredIds: ['blue', 'hidden'] }
+  await patch({ action: 'settings', settings: { ...settings, bannerIds: ['unknown'] } }, 409)
+  await patch({ action: 'settings', settings: { ...settings, delivery: '  ' } }, 400)
+  await patch({ action: 'settings', settings })
+  assert.deepEqual((await call('/api/catalog')).settings.featuredIds, ['blue'])
+  await patch(hide)
+  assert.equal((await call('/api/catalog')).products.length, 1)
+  await patch({ ...hide, action: 'move', categoryId: 'goods' })
+  await patch({ action: 'removeCategory', id: 'goods' }, 409)
+  await patch({ ...hide, action: 'move', categoryId: 'music' })
+  await patch({ action: 'removeCategory', id: 'goods' })
+  await patch({ ...hide, action: 'publish' })
+  await patch({ ...hide, action: 'soldOut' })
+  await restart()
+  await auth()
+  const saved = await call(path)
+  assert.deepEqual(saved.settings, settings)
+  assert.equal(saved.categories.length, 1)
+  assert.ok(saved.products.filter((p) => hide.ids.includes(p.id)).every((p) => !p.available && p.visible))
+  const updated = await patch({ action: 'remove', ids: ['blue'] })
+  assert.deepEqual(updated.settings.featuredIds, ['hidden'])
+  assert.deepEqual((await call('/api/catalog')).settings.featuredIds, [])
+})
+
+test('order memo and tracking stay private, preserve the order and survive catalog changes', async (t) => {
+  const { call, auth, restart } = await fixture(t)
+  const receipt = await call(guest, 'POST', draft, 201)
+  const path = orders + '/' + receipt.id
+  await auth()
+  const update = { status: 'confirmed', memo: '내부 메모', carrier: '택배', tracking: '001-23' }
+  await call(path, 'PATCH', { ...update, memo: 'a'.repeat(1001) }, 400)
+  const changed = await call(path, 'PATCH', { ...update, total: 0 })
+  assert.equal(changed.total, receipt.total)
+  assert.equal(changed.tracking, update.tracking)
+  await call(path, 'PATCH', { status: 'completed' })
+  await call('/api/admin/catalog', 'PATCH', { action: 'remove', ids: ['blue'] })
+  await restart()
+  await auth()
+  const [saved] = (await call(orders)).orders
+  assert.deepEqual(saved, { ...changed, status: 'completed' })
+  assert.deepEqual(await call(guest, 'POST', draft, 201), receipt)
 })

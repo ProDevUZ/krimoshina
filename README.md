@@ -14,6 +14,22 @@ npm start
 
 [Do‘kon](http://127.0.0.1:4173/) va [admin](http://127.0.0.1:4173/admin). Login odatda `admin`. `ADMIN_PASSWORD` berilmagan bo‘lsa, server ishga tushganida terminalga tasodifiy parol chiqaradi. Qayta ishga tushirilganda parol va sessiyalar yangilanadi. Parolni repozitoriyga yozmang. `ADMIN_USER`, `PORT` va `ONBEAT_DATA_DIR` ixtiyoriy. SQLite fayli sukut bo‘yicha `data/store.sqlite` manzilida yaratiladi. Shu bazada rasmlar, katalog va buyurtmalar saqlanadi. Unda shaxsiy ma’lumotlar bo‘lishi mumkin. Lokal server faqat shu kompyuterdagi ulanishlarni qabul qiladi.
 
+## Admin panel
+
+[Admin panel](http://localhost:4173/admin) do‘kon bilan bir xil koreyscha interfeysdan foydalanadi. Har bir ichki sahifa uchun alohida manzil bor. Lokal operator sessiyasi 8 soat amal qiladi.
+
+| Bo‘lim | Vazifalar |
+| --- | --- |
+| [대시보드](http://localhost:4173/admin/dashboard) | Yangi buyurtmalar, yakunlangan buyurtmalar summasi, sotuv holati, toifalar va vitrinadagi mahsulotlar. Sonlarni bosib tegishli ro‘yxatni ochish mumkin. |
+| [주문 관리](http://localhost:4173/admin/orders) | Sana, holat va matn bo‘yicha izlash, CSV, jo‘natma raqami, tashuvchi va ichki izoh. Xaridor buyurtma bergan paytdagi narx, versiya va rasm saqlanadi. |
+| [상품 관리](http://localhost:4173/admin/products) | Mahsulot yaratish, o‘zgartirish, o‘chirish, rasm yuklash va versiyalarga muqova biriktirish. Bitta sahifada tanlangan mahsulotlarning toifasi, ko‘rinishi va sotuv holatini birga o‘zgartirish mumkin. CSV joriy filtrga mos barcha sahifalarni qamrab oladi. |
+| [카테고리](http://localhost:4173/admin/categories) | Toifa qo‘shish, nomini va tartibini o‘zgartirish, bo‘sh toifani o‘chirish. Kamida bitta toifa qoladi. |
+| [고객 내역](http://localhost:4173/admin/customers) | Ro‘yxatdan o‘tmasdan yuborilgan buyurtmalar telefon raqami bo‘yicha guruhlanadi. Bir raqamdan bir necha kishi foydalanishi mumkin. |
+| [판매 분석](http://localhost:4173/admin/reports) | Oxirgi 7 yoki 30 kun, mahsulotlar reytingi va CSV. Hisob Koreya vaqti bo‘yicha buyurtma berilgan kunga bog‘liq. Summaga faqat 처리 완료 holatidagi buyurtmalar kiradi. |
+| [스토어 설정](http://localhost:4173/admin/display) | Yuqori e’lon va yetkazish matni, mavjud to‘rtta bannerning ko‘rinishi va tartibi, New Drops boshiga 10 tagacha mahsulot joylash. |
+
+Sotuv holati qo‘lda boshqariladi. Ombor qoldig‘i donalab hisoblanmaydi. Buyurtma tushganidan so‘ng operator ro‘yxatni yangilash uchun **새로고침** tugmasini bosadi. Tashuvchi va jo‘natma raqami operator uchun saqlanadi. Ular tashqi xizmatga yuborilmaydi.
+
 ## Kodni yig‘ish
 
 Git nusxasida yoki kod o‘zgarganda loyiha ildizida quyidagilarni bajaring.
@@ -39,7 +55,7 @@ Frontendni tezkor yangilash uchun `npm run dev:api` va boshqa terminalda `npm ru
 | Buyurtma | Cloudflare Worker, D1, R2 | Oldingi D1 yozuvlarini o‘qiydigan Worker hamda alohida Node.js va SQLite serveri |
 | Ko‘rib chiqish | Statik ekranlar yoki server | Oflayn HTML ichida xaridor va admin bir xil mahalliy ma’lumot bilan ishlaydi |
 
-Eski sakkizta mahsulotning ID, narx, variant, holat va dastlabki rasmlari saqlandi. Yangi rasmlar galereyaga qo‘shildi. Yangi bazada LUNÉA guruhining “Pink Rush” nomli namunaviy albomi 24 800 vonga qo‘shiladi. Uydirma relizlar, fotosuratlar va Web Audio orqali yaratiladigan qisqa musiqalar taqdimot uchun. Avvaldan mavjud D1 katalogining ustiga demo yozilmaydi. Katalogni boshlang‘ich to‘ldirish uchun `server/seed.json`, banner tarkibi uchun `src/Showcase.tsx` ishlatiladi.
+Eski sakkizta mahsulotning ID, narx, variant, holat va dastlabki rasmlari saqlandi. Yangi rasmlar galereyaga qo‘shildi. Yangi bazada LUNÉA guruhining “Pink Rush” nomli namunaviy albomi 24 800 vonga qo‘shiladi. Uydirma relizlar, fotosuratlar va Web Audio orqali yaratiladigan qisqa musiqalar taqdimot uchun. Avvaldan mavjud D1 katalogining ustiga demo yozilmaydi. Katalogni boshlang‘ich to‘ldirish uchun `server/seed.json`, banner ro‘yxati uchun `src/display.ts` ishlatiladi.
 
 ## Buyurtmani sinash
 
@@ -49,8 +65,35 @@ Eski sakkizta mahsulotning ID, narx, variant, holat va dastlabki rasmlari saqlan
 4. **관리자** orqali **주문 관리** bo‘limiga kiring. Raqam, variant va summani solishtiring. Holatni o‘zgartirib saqlang.
 5. **상품 관리** orqali mahsulotning narxi, variantlari, rasmlari yoki sotuv holatini yangilang. **카테고리** bo‘limida kategoriya qo‘shish va tartibni almashtirish mumkin.
 
-## Hosting va tekshiruv chegarasi
+## Cloudflare Workers orqali ishlayotgan do‘kon
 
-`npm run build` mijoz qismini va `dist/server/index.js` Worker modulini yig‘adi. Avvalgi `.openai/hosting.json` identifikatori, `DB` D1, `BUCKET` R2 va `drizzle` sxemasi saqlandi. Hostingdagi admin ChatGPT foydalanuvchi identifikatori va alohida `ONBEAT_ADMIN_PASSWORD` maxfiy qiymatini talab qiladi. Parol 12–128 belgi. Oflayn demo paroli serverga kirish huquqini bermaydi.
+[ONBEAT](https://onbeat.oybekbakhodirov4.workers.dev/) · [Katalog](https://onbeat.oybekbakhodirov4.workers.dev/catalog) · [Admin](https://onbeat.oybekbakhodirov4.workers.dev/admin)
 
-Testsiz qolgan joylar mavjud. 24 ta avtomatik test lokal HTTP so‘rovlarini xotiradagi oqimlar orqali, SQLite, D1 va R2 sinov muhitlari, React komponentlari va oflayn buyurtmalarni tekshiradi. Yakuniy brauzer tasviri, ovoz sifati, haqiqiy ChatGPT kirishi va jonli hostingni alohida tekshirish kerak. Tashqi to‘lov va logistika xizmatlari ulanmagan.
+`wrangler.jsonc` faylida `onbeat` Worker, `onbeat-db` D1 bazasi va `onbeat-media` R2 Standard ombori bog‘langan. Cloudflare uchun `worker/cloudflare.js` ishlaydi. Frontend va boshlang‘ich katalog rasmlari `dist-cloudflare/` orqali tarqatiladi. Admin yuklagan rasmlar yopiq R2 omboriga yoziladi. Worker do‘konda ko‘rinmaydigan rasmlarni faqat administrator sessiyasi bilan qaytaradi. Birinchi ishga tushishda bo‘sh baza 100 ta mahsulot va 10 ta toifa bilan to‘ldiriladi. Keyingi deploylar D1 katalogidagi tahrirlarni saqlaydi.
+
+### Mavjud do‘konni yangilash
+
+Node.js 24 bilan loyiha ildizida quyidagi buyruqlarni bajaring. Wrangler oynasida ONBEAT resurslari saqlanadigan hisobni tanlang. `--remote` faqat jonli D1 uchun ishlatiladi. Migratsiya vositasi avval qo‘llangan SQL fayllarini takrorlamaydi.
+
+```sh
+npm ci
+npm test
+npx wrangler login --scopes account:read user:read workers_scripts:write d1:write
+npx wrangler d1 migrations apply onbeat-db --remote
+npm run deploy:cloudflare
+npx wrangler logout
+```
+
+`npm run build:cloudflare` va `npx wrangler deploy --dry-run` fayllarni internetga chiqarmasdan tekshiradi. Jonli yangilashdan so‘ng `/api/catalog`, `/catalog`, `/product/9` va `/admin` sahifalarini tekshiring. `/api/admin/orders` sessiyasiz 401 qaytarishi kerak. GitHub orqali avtomatik deploy sozlanmagan.
+
+### Kirish va saqlash
+
+Cloudflare versiyasida login `admin`. Alohida 32 belgili tasodifiy parol ishlatiladi. Cloudflare faqat SHA-256 xeshini `ONBEAT_ADMIN_HASH` nomli Worker Secret sifatida saqlaydi. Sessiya 8 soat, cookie `Secure`, `HttpOnly` va `SameSite=Strict`. Login va buyurtma so‘rovlari uchun alohida tezlik cheklovi bor. Parolni yangilashda yangi 24 tasodifiy baytni base64url ko‘rinishida parol menejeriga saqlang. Parolning oxiriga yangi satr qo‘shmasdan hisoblangan 64 belgili kichik harfli SHA-256 hex qiymatini `npx wrangler secret put ONBEAT_ADMIN_HASH` so‘roviga kiriting. Xesh o‘zgarishi mavjud sessiyalarni bekor qiladi. Haqiqiy parol yoki xeshni Gitʼga joylamang.
+
+Cloudflare Workers va D1 bepul tarifda. R2 bepul kvotasi boshqa loyihalar bilan bir hisobda bo‘linadi. [Hisob bo‘yicha kvotalar](https://developers.cloudflare.com/r2/pricing/) oshsa xarajat paydo bo‘lishi mumkin. Tashqi to‘lov va yetkazish integratsiyalari ulanmagan.
+
+## Avvalgi Sites muhiti
+
+`npm run build` mijoz qismini va `dist/server/index.js` Worker modulini yig‘adi. Avvalgi `.openai/hosting.json` identifikatori, `DB` D1, `BUCKET` R2 va `drizzle` sxemasi saqlandi. Sites muhitidagi admin ChatGPT foydalanuvchi identifikatori va alohida `ONBEAT_ADMIN_PASSWORD` maxfiy qiymatini talab qiladi. Parol 12–128 belgi. Oflayn demo paroli serverga kirish huquqini bermaydi.
+
+Avtomatik testlar lokal HTTP so‘rovlari, SQLite, D1 va R2 sinov muhitlari, React komponentlari, hisobotlar va oflayn buyurtmalarni tekshiradi. Sites muhitida ChatGPT orqali kirish mustaqil Cloudflare deployidan alohida tekshiriladi.

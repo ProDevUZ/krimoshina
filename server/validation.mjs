@@ -1,3 +1,4 @@
+import { validCoverIndexes } from '../src/variantCover.ts'
 import { check } from './errors.mjs'
 
 function text(value, label, max, optional = false) {
@@ -36,6 +37,8 @@ export function productInput(body, id) {
   check(Array.isArray(options) && options.length <= 50, '옵션은 50개까지 등록할 수 있습니다.')
   const names = options.map((item) => text(item, '옵션', 100))
   check(new Set(names).size === names.length, '중복된 옵션을 삭제해 주세요.')
+  const covers = body.optionCoverIndexes
+  check(covers === undefined || validCoverIndexes(covers, names, images.length), '옵션별 표지 이미지를 확인해 주세요.')
   return {
     id,
     name: text(body.name, '상품명', 150),
@@ -44,6 +47,7 @@ export function productInput(body, id) {
     price: price(amount),
     images,
     options: names,
+    ...(covers !== undefined && { optionCoverIndexes: covers }),
     categoryId: text(body.categoryId, '카테고리', 128),
     visible,
     available,

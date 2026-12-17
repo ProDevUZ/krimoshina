@@ -10,6 +10,7 @@ export interface Product {
   price: number
   images: string[]
   options: string[]
+  optionCoverIndexes?: Record<string, number>
   categoryId: string
   visible: boolean
   available: boolean
@@ -17,6 +18,13 @@ export interface Product {
 export interface Catalog {
   categories: Category[]
   products: Product[]
+  settings?: StoreSettings
+}
+export interface StoreSettings {
+  notice: string
+  delivery: string
+  bannerIds: string[]
+  featuredIds: string[]
 }
 export interface CartLine {
   productId: string
@@ -37,6 +45,9 @@ export interface OrderItem extends CartLine {
   image: string
 }
 export interface Order extends Customer {
+  memo?: string
+  carrier?: string
+  tracking?: string
   id: string
   createdAt: string
   status: OrderStatus

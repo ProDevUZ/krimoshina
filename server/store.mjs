@@ -2,6 +2,9 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { changeCatalog, orderMetadata } from '../src/management.ts'
+import { publicCatalog } from '../src/display.ts'
+import { inheritCovers, upgradeSeedCovers, variantCover } from '../src/variantCover.ts'
 import { check } from './http.mjs'
 import { categoryName, imageExtension, orderInput, productInput } from './validation.mjs'
 
@@ -27,6 +30,9 @@ export function openStore(directory, seedPath) {
     PRAGMA journal_mode=WAL;
     PRAGMA foreign_keys=ON;
     PRAGMA busy_timeout=3000;
+    CREATE TABLE IF NOT EXISTS store_settings (
+      id INTEGER PRIMARY KEY CHECK(id=1), body TEXT NOT NULL CHECK(json_valid(body))
+    ) STRICT;
     CREATE TABLE IF NOT EXISTS categories (
       id TEXT PRIMARY KEY, name TEXT NOT NULL, position INTEGER NOT NULL
     ) STRICT;
@@ -44,8 +50,19 @@ export function openStore(directory, seedPath) {
     ) STRICT;
   `)
   transaction(db, () => {
-    if (db.prepare('SELECT id FROM categories LIMIT 1').get()) return
     const seed = JSON.parse(readFileSync(seedPath, 'utf8'))
+    if (db.prepare('SELECT id FROM categories LIMIT 1').get()) {
+      const select = db.prepare('SELECT body FROM products WHERE id = ?')
+      const update = db.prepare('UPDATE products SET body = ? WHERE id = ?')
+      for (const source of seed.products.filter((p) => p.optionCoverIndexes)) {
+        const row = select.get(source.id)
+        if (!row) continue
+        const current = JSON.parse(row.body)
+        const upgraded = upgradeSeedCovers(current, source)
+        if (upgraded !== current) update.run(JSON.stringify(upgraded), current.id)
+      }
+      return
+    }
     const category = db.prepare('INSERT INTO categories(id, name, position) VALUES (?,?,?)')
     const product = db.prepare('INSERT INTO products(id, body) VALUES (?,?)')
     seed.categories.forEach(({ id, name }, i) => category.run(id, name, i))
@@ -71,8 +88,29 @@ export function openStore(directory, seedPath) {
         .prepare('SELECT body FROM products ORDER BY rowid DESC')
         .all()
         .map((row) => JSON.parse(row.body))
-        .filter((p) => admin || p.visible)
-      return { categories: categories(), products }
+      const row = db.prepare('SELECT body FROM store_settings WHERE id=1').get()
+      const catalog = { categories: categories(), products, ...(row && { settings: JSON.parse(row.body) }) }
+      return admin ? catalog : publicCatalog(catalog)
+    },
+    editCatalog(body) {
+      return transaction(db, () => {
+        const current = this.catalog(true)
+        const next = changeCatalog(current, body)
+        if (body.action === 'removeCategory') {
+          db.prepare('DELETE FROM categories WHERE id=?').run(body.id)
+        } else if (body.action === 'remove') {
+          db.prepare('DELETE FROM products WHERE id=?').run(body.ids[0])
+        } else if (next.products !== current.products) {
+          const update = db.prepare('UPDATE products SET body=? WHERE id=?')
+          next.products.forEach((p, i) => {
+            if (p !== current.products[i]) update.run(JSON.stringify(p), p.id)
+          })
+        }
+        if (next.settings !== current.settings) {
+          db.prepare('INSERT OR REPLACE INTO store_settings(id, body) VALUES(1,?)').run(JSON.stringify(next.settings))
+        }
+        return next
+      })
     },
     addCategory(body) {
       const category = { id: randomUUID(), name: categoryName(body.name) }
@@ -102,7 +140,7 @@ export function openStore(directory, seedPath) {
       })
     },
     saveProduct(body, id) {
-      const product = productInput(body, id ?? randomUUID())
+      const product = inheritCovers(productInput(body, id ?? randomUUID()), id && getProduct(id))
       check(
         categories().some((c) => c.id === product.categoryId),
         '카테고리를 다시 선택해 주세요.',
@@ -153,7 +191,8 @@ export function openStore(directory, seedPath) {
             '상품 옵션을 다시 선택해 주세요.',
             409,
           )
-          return { ...line, price: p.price, name: p.name, artist: p.artist, image: p.images[0] }
+          const image = variantCover(p, line.option) ?? p.images[0]
+          return { ...line, price: p.price, name: p.name, artist: p.artist, image }
         })
         const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0)
         const id = 'OB-' + randomBytes(6).toString('hex').toUpperCase()
@@ -178,8 +217,8 @@ export function openStore(directory, seedPath) {
         '주문 처리 상태를 확인해 주세요.',
       )
       const row = db
-        .prepare('UPDATE orders SET status = ? WHERE id = ? RETURNING snapshot, status')
-        .get(body.status, id)
+        .prepare('UPDATE orders SET status=?, snapshot=json_patch(snapshot, ?) WHERE id=? RETURNING snapshot, status')
+        .get(body.status, JSON.stringify(orderMetadata(body)), id)
       check(row, '주문을 찾을 수 없습니다.', 404)
       return unpackOrder(row)
     },

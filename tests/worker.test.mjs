@@ -7,6 +7,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { createWorker } from '../worker/index.js'
+import cloudflare from '../worker/cloudflare.js'
+import { hash } from '../worker/http.js'
 import { buildWorker } from '../scripts/build-worker.mjs'
 
 const seed = JSON.parse(readFileSync(new URL('../server/seed.json', import.meta.url)))
@@ -171,6 +173,7 @@ test('D1 conditional insert deduplicates guest orders, validates pricing, and pr
   const row = await api(orders + '/' + receipt.id, 'PATCH', { status: 'confirmed' })
   assert.equal(row.status, 'confirmed')
   assert.equal(row.items[0].price, album.price)
+  assert.equal(row.items[0].image, album.images[album.optionCoverIndexes[order.items[0].option]])
   await api(products + '/' + album.id, 'PUT', { ...album, price: 30000 })
   assert.deepEqual(await submit(order), receipt)
   await api('/api/orders', 'POST', { ...order, requestId: randomUUID() }, 409)
@@ -191,7 +194,9 @@ test('R2 draft images stay private until publication, hidden products and stale 
   const { url } = await upload.json()
   await api(url, 'GET', undefined, 401, '')
   assert.deepEqual(Buffer.from(await (await raw(url)).arrayBuffer()), webp)
-  const created = await api(products, 'POST', { ...album, categoryId: category.id, images: [url] }, 201)
+  const replacement = { ...album, categoryId: category.id, images: [url] }
+  await api(products, 'POST', replacement, 400) // The second option would point outside this gallery.
+  const created = await api(products, 'POST', { ...replacement, optionCoverIndexes: {} }, 201)
   assert.equal((await raw(url, 'GET', undefined, '')).status, 200)
   await api(products + '/' + created.id, 'PUT', { ...created, visible: false })
   await api(url, 'GET', undefined, 401, '')
@@ -267,4 +272,73 @@ test('Worker auth rejects expired grants and limits incorrect attempts per ident
   await api(login, 'POST', credentials, 429)
   await api(login, 'POST', credentials, 200, 'second-user')
   await api(orders, 'GET', undefined, 200, 'second-user')
+})
+
+test('D1 keeps curated display, bulk product status and private order tracking', async (t) => {
+  const { api, auth } = setup(t)
+  const path = '/api/admin/catalog'
+  const receipt = await api('/api/orders', 'POST', order, 201)
+  await auth()
+  const settings = { notice: '공지', delivery: '안내', featuredIds: ['1', '2'], bannerIds: ['9', '1'] }
+  await api(path, 'PATCH', { action: 'settings', settings })
+  await api(path, 'PATCH', { action: 'hide', ids: ['1', '9'] })
+  assert.deepEqual((await api(path)).settings, settings)
+  assert.deepEqual((await api('/api/catalog')).settings, { ...settings, featuredIds: ['2'], bannerIds: [] })
+  const detail = { status: 'completed', tracking: '1234', carrier: 'test', memo: '비공개' }
+  await api(orders + '/' + receipt.id, 'PATCH', detail)
+  assert.equal((await api(orders)).orders[0].memo, detail.memo)
+  assert.deepEqual(await api('/api/orders', 'POST', order, 201), receipt)
+})
+
+test('Cloudflare uses its own secure, revocable session for admin and private R2 access', async (t) => {
+  const { raw, env, credentials, sqlite } = setup(t, cloudflare)
+  env.REQUEST_LIMIT = { limit: async () => ({ success: true }) }
+  env.ASSETS = { fetch: async () => new Response('ONBEAT SPA') }
+  const read = (path, extra = {}) => raw(path, 'GET', undefined, 'untrusted', extra)
+  assert.equal(await (await read('/admin/products')).text(), 'ONBEAT SPA')
+  assert.equal((await raw(login, 'POST', credentials)).status, 503)
+  env.ONBEAT_ADMIN_HASH = await hash(credentials.password)
+  assert.equal((await raw(login, 'POST', credentials, '', { origin: 'https://example.net' })).status, 403)
+  assert.equal((await raw(login, 'POST', { username: 'admin', password: 'wrong' })).status, 401)
+  const result = await raw(login, 'POST', credentials, '')
+  const header = result.headers.get('set-cookie')
+  assert.match(header, /^__Host-onbeat=[0-9a-f]{64}; Path=\/; Secure; HttpOnly; SameSite=Strict; Max-Age=28800$/)
+  const session = { cookie: header.split(';')[0] }
+  assert.equal((await read(orders)).status, 401)
+  assert.equal((await read(orders, session)).status, 200)
+  assert.equal((await read('/api/catalog')).status, 200)
+  const webp = readFileSync(new URL('../public/media/p1.webp', import.meta.url))
+  const upload = await raw(images, 'POST', webp, '', { ...session, 'Content-Type': 'image/webp' })
+  assert.equal(upload.status, 201)
+  const { url } = await upload.json()
+  assert.equal((await read(url)).status, 401)
+  assert.deepEqual(Buffer.from(await (await read(url, session)).arrayBuffer()), webp)
+  const savedHash = env.ONBEAT_ADMIN_HASH
+  env.ONBEAT_ADMIN_HASH = await hash(randomUUID())
+  assert.equal((await read(orders, session)).status, 401)
+  env.ONBEAT_ADMIN_HASH = savedHash
+  const logout = await raw('/api/admin/logout', 'POST', undefined, '', session)
+  assert.match(logout.headers.get('set-cookie'), /Max-Age=0$/)
+  assert.equal((await read(orders, session)).status, 401)
+  assert.equal(sqlite.prepare('SELECT COUNT(*) n FROM admin_grants').get().n, 0)
+})
+
+test('Cloudflare rate-limits sign-in and checkout independently and rejects expired sessions', async (t) => {
+  const { raw, env, credentials, sqlite } = setup(t, cloudflare)
+  env.ONBEAT_ADMIN_HASH = await hash(credentials.password)
+  const used = new Set()
+  env.REQUEST_LIMIT = { limit: async ({ key }) => {
+    const success = !used.has(key)
+    used.add(key)
+    return { success }
+  } }
+  const loginResponse = await raw(login, 'POST', credentials)
+  assert.equal(loginResponse.status, 200)
+  const cookie = loginResponse.headers.get('set-cookie').split(';')[0]
+  sqlite.exec('UPDATE admin_grants SET expires=0')
+  assert.equal((await raw(orders, 'GET', undefined, '', { cookie })).status, 401)
+  assert.equal((await raw(login, 'POST', credentials)).status, 429)
+  assert.equal((await raw('/api/orders', 'POST', order)).status, 201)
+  assert.equal((await raw('/api/orders', 'POST', order)).status, 429)
+  assert.equal((await raw('/api/catalog')).status, 200)
 })

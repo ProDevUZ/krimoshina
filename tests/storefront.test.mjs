@@ -56,8 +56,23 @@ const order = {
   items: [line],
 }
 
-test('seed preserves original products, gallery and four categories; every image exists', () => {
-  assert.equal(catalog.categories.length, 4)
+test('catalog has 100 distinct products with photos, prices and descriptions in ten categories', () => {
+  const { categories, products } = catalog
+  assert.equal(products.length, 100)
+  assert.equal(new Set(products.map((p) => p.id)).size, 100)
+  assert.equal(new Set(products.map((p) => p.images[0])).size, 100)
+  const counts = categories.map((c) => products.filter((p) => p.categoryId === c.id).length)
+  assert.deepEqual(counts, [30, 15, 8, 10, 8, 8, 6, 5, 5, 5])
+  for (const p of products) {
+    assert(p.visible && p.name.trim() && p.artist.trim() && p.description.trim())
+    assert(Number.isSafeInteger(p.price) && p.price > 0)
+    assert(p.images.length > 0)
+    for (const img of p.images) assert(existsSync(root + '/public' + img), img)
+  }
+  assert.equal(render(catalog, '/catalog').match(/<article /g).length, 100)
+})
+
+test('seed preserves original product galleries, prices and availability', () => {
   const prices = [22800, 25900, 16500, 42000, 12000, 18900, 14500, 32000]
   for (const [idx, amount] of prices.entries()) {
     const id = String(idx + 1),
@@ -66,8 +81,6 @@ test('seed preserves original products, gallery and four categories; every image
     assert(product.images.includes('/media/p' + id + '.webp'))
     assert.equal(product.available, id !== '7')
   }
-  for (const p of catalog.products)
-    for (const img of p.images) assert(existsSync(root + '/public' + img), img)
 })
 
 test('cover has separate mobile art, accessible slide controls and matching collection', () => {
@@ -75,14 +88,15 @@ test('cover has separate mobile art, accessible slide controls and matching coll
   assert.match(html, /rush-mobile.webp/)
   assert.match(html, /aria-label="Pink Rush"/)
   assert.match(html, /aria-label="다음 배너"/)
-  assert.equal(html.match(/<article /g).length, 9)
+  assert.equal(html.match(/<article /g).length, 10)
   const older = { ...catalog, products: catalog.products.filter((p) => p.id !== '9') }
   assert.match(render(older, '/'), /aria-label="VOLT"/)
 })
 
 test('artist search ignores accents and filters by category', () => {
   const html = render(catalog, '/catalog?q=lunea&category=1')
-  assert.equal(html.match(/<article /g).length, 2)
+  assert.equal(html.match(/<article /g).length, 3)
+  assert.match(html, /Prism 스페셜 EP/)
   assert.match(html, /Pink Rush 미니 4집/)
   assert.match(html, /Blue Hour 미니 3집/)
   assert.doesNotMatch(html, /Blue Hour 포토카드 세트/)
@@ -96,6 +110,10 @@ test('legacy cart and favorites still resolve in the new catalog', () => {
   const html = render(catalog, '/cart')
   assert.match(html, /45,600원/)
   assert.match(html, /구름 버전/)
+  assert.match(html, /src="\/media\/p1\.webp" alt="Blue Hour 미니 3집 · 구름 버전"/)
+  const versionPath = '/product/1?' + new URLSearchParams({ version: line.option })
+  assert(html.includes('href="' + versionPath + '"'))
+  assert(render(catalog, versionPath).includes('alt="Blue Hour 미니 3집 · 구름 버전"'))
   assert.match(html, /href="\/checkout"/)
   assert.equal(render(catalog, '/wishlist').match(/<article /g).length, 1)
   entries.clear()
@@ -133,6 +151,7 @@ test('offline preview creates a single receipt that the authenticated admin can 
   await call('admin/login', 'POST', { username: 'admin', password: 'onbeat-demo' })
   const { orders } = await (await call('admin/orders')).json()
   assert.equal(orders.length, 1)
+  assert.equal(orders[0].items[0].image, '/media/p1.webp')
   const html = admin(orders)
   assert(html.includes(one.id))
   assert.match(html, /45,600원/)
@@ -141,4 +160,29 @@ test('offline preview creates a single receipt that the authenticated admin can 
   assert.equal(updated.status, 'confirmed')
   await call('admin/logout', 'POST')
   assert.equal((await call('admin/orders')).status, 401)
+})
+
+test('offline admin curates the same storefront and keeps order history private', async () => {
+  installDemo(catalog)
+  const call = (path, method = 'GET', data) =>
+    window.fetch('/api/' + path, { method, body: JSON.stringify(data) })
+  const settings = { notice: '스토어 공지', delivery: '배송 안내', featuredIds: ['2'], bannerIds: ['2'] }
+  const body = { action: 'settings', settings }
+  assert.equal((await call('admin/catalog', 'PATCH', body)).status, 401)
+  await call('admin/login', 'POST', { username: 'admin', password: 'onbeat-demo' })
+  const updated = await (await call('admin/catalog', 'PATCH', body)).json()
+  assert.deepEqual(updated.settings, settings)
+  assert.ok(!('orders' in updated))
+  const store = await (await call('catalog')).json()
+  const page = render(store, '/')
+  assert.match(page, /스토어 공지/)
+  assert.match(page, /AXIS — VOLT/)
+  assert.doesNotMatch(page, /Pink Rush 배너/)
+  assert.match(render(store, '/product/1'), /배송 안내/)
+  await call('admin/catalog', 'PATCH', { action: 'hide', ids: ['2'] })
+  const filtered = await (await call('catalog')).json()
+  assert.deepEqual(filtered.settings.featuredIds, [])
+  assert.deepEqual(filtered.settings.bannerIds, [])
+  assert.ok(!('orders' in filtered))
+  await call('admin/logout', 'POST')
 })

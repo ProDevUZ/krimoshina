@@ -1,18 +1,23 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 
-export type Page = { tab: 'orders' | 'products' | 'categories' | 'missing'; slug?: string }
+export type Page = {
+  tab: 'dashboard' | 'orders' | 'products' | 'categories' | 'customers' | 'reports' | 'display' | 'missing'
+  slug?: string
+}
 const offline = location.protocol === 'file:' || document.documentElement.dataset.demo === 'true'
 export const storefront = offline ? '#/' : '/'
 
 function readPage(): Page {
   const path = offline ? location.hash.slice(1).split('?')[0] : location.pathname
   const [, section, tab, slug, extra] = path.replace(/\/+$/, '').split('/')
-  if (section === 'login' || (section === 'admin' && !tab)) return { tab: 'orders' }
+  if (section === 'login' || (section === 'admin' && !tab)) return { tab: 'dashboard' }
+  if (section === 'admin' && !slug && !extra &&
+    (tab === 'dashboard' || tab === 'categories' || tab === 'customers' || tab === 'reports' || tab === 'display'))
+    return { tab }
   if (
     section !== 'admin' ||
     extra ||
-    (tab !== 'products' && tab !== 'orders' && tab !== 'categories') ||
-    (tab === 'categories' && slug)
+    (tab !== 'products' && tab !== 'orders')
   )
     return { tab: 'missing' }
   try {

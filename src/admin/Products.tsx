@@ -1,84 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Check, ChevronRight, ImagePlus, PackageOpen, X } from 'lucide-react'
-import type { Catalog, Category, Product } from '../types'
-import { type Controls, Empty, money, normalized, request, SearchField, SelectField, Spinner } from './ui'
-
-export function Products({
-  catalog,
-  text,
-  onSearch,
-  onOpen,
-}: {
-  catalog: Catalog
-  text: string
-  onSearch: (text: string) => void
-  onOpen: (id: string) => void
-}) {
-  const { categories, products } = catalog
-  const categoryName = (product: Product) =>
-    categories.find((category) => category.id === product.categoryId)?.name
-  const search = normalized(text)
-  const result = products.filter((product) =>
-    [product.name, product.artist, categoryName(product) || ''].some((value) =>
-      normalized(value).includes(search),
-    ),
-  )
-  return (
-    <>
-      <div className="adm-toolbar">
-        <h2>
-          전체 상품 <span>{result.length}</span>
-        </h2>
-        <SearchField value={text} onChange={onSearch} placeholder="상품명, 아티스트, 카테고리 검색" />
-      </div>
-      <div className="adm-list adm-products">
-        <div className="adm-list-label">
-          <span>상품명</span>
-          <span>카테고리</span>
-          <span>가격</span>
-          <span>판매 상태</span>
-        </div>
-        {result.map((product) => (
-          <button className="adm-row" key={product.id} onClick={() => onOpen(product.id)}>
-            <span className="adm-product-title">
-              <img loading="lazy" src={product.images[0]} alt="" />
-              <span>
-                <small>{product.artist}</small>
-                <b>{product.name}</b>
-              </span>
-            </span>
-            <span className="adm-category">{categoryName(product)}</span>
-            <b className="adm-value">{money(product.price)}</b>
-            <span
-              className={
-                'adm-chip ' +
-                (!product.visible
-                  ? 'adm-hidden'
-                  : product.available
-                    ? 'adm-status-completed'
-                    : 'adm-status-new')
-              }
-            >
-              {!product.visible ? '비공개' : product.available ? '판매 중' : '품절'}
-            </span>
-            <ChevronRight className="adm-row-mark" size={18} aria-hidden="true" />
-          </button>
-        ))}
-        {!result.length && (
-          <Empty>
-            <PackageOpen size={30} strokeWidth={1.5} aria-hidden="true" />
-            {text ? '검색 결과가 없습니다.' : '등록한 상품이 없습니다.'}
-            {text && (
-              <button className="adm-link" onClick={() => onSearch('')}>
-                전체 상품 보기
-              </button>
-            )}
-          </Empty>
-        )}
-      </div>
-    </>
-  )
-}
+import { Check, ImagePlus, X } from 'lucide-react'
+import { variantCover } from '../variantCover'
+import type { Category, Product } from '../types'
+import { type Controls, request, SelectField, Spinner } from './ui'
 
 type Photo = { src: string; file?: File }
 
@@ -193,6 +117,11 @@ export function ProductEditor({
   const { busy, run, dirty } = controls
   const [photos, setPhotos] = useState<Photo[]>(() => product?.images.map((src) => ({ src })) ?? [])
   const [categoryId, setCategoryId] = useState(product?.categoryId || categories[0]?.id || '')
+  const [optionText, setOptionText] = useState(product?.options.join(', ') ?? '')
+  const options = optionText.split(',').map((name) => name.trim()).filter(Boolean)
+  const [covers, setCovers] = useState(() =>
+    new Map(product?.options.map((name) => [name, variantCover(product, name)])),
+  )
   const uploaded = useRef(new WeakMap<File, string>())
 
   async function uploadImages() {
@@ -221,16 +150,17 @@ export function ProductEditor({
     const read = (name: string) => String(form.get(name) || '').trim()
     run(
       async () => {
-        const options = read('options')
-          .split(',')
-          .map((option) => option.trim())
-          .filter(Boolean)
         if (!read('name') || !read('artist')) throw new Error('아티스트와 상품명을 입력해 주세요.')
         if (options.length > 50 || options.some((option) => option.length > 100)) {
           throw new Error('옵션은 각각 100자 이하로 최대 50개까지 등록할 수 있습니다.')
         }
         if (new Set(options).size !== options.length) throw new Error('같은 이름의 옵션이 있습니다.')
         if (!photos.length) throw new Error('상품 이미지를 한 장 이상 추가해 주세요.')
+        const optionCoverIndexes: Record<string, number> = Object.create(null)
+        for (const option of options) {
+          const index = photos.findIndex((photo) => photo.src === covers.get(option))
+          if (index >= 0) optionCoverIndexes[option] = index
+        }
         const details = {
           ...product,
           artist: read('artist'),
@@ -239,6 +169,7 @@ export function ProductEditor({
           price: Number(read('price')),
           description: read('description'),
           options,
+          optionCoverIndexes,
           visible: form.has('visible'),
           available: form.has('available'),
           images: await uploadImages(),
@@ -296,11 +227,38 @@ export function ProductEditor({
             옵션 (선택)
             <input
               name="options"
-              defaultValue={product?.options.join(', ')}
+              value={optionText}
+              onChange={(event) => setOptionText(event.target.value)}
               placeholder="하늘 버전, 구름 버전"
             />
             <small>옵션이 여러 개라면 쉼표로 구분해 주세요.</small>
           </label>
+          {options.length > 0 && photos.length > 0 && (
+            <div className="adm-option-covers">
+              <h3>옵션별 표지</h3>
+              {[...new Set(options)].slice(0, 50).map((option) => {
+                const selected = photos.find((photo) => photo.src === covers.get(option))
+                function assign(src?: string) {
+                  setCovers((current) => new Map(current).set(option, src))
+                  dirty(true)
+                }
+                return (
+                  <fieldset key={option}>
+                    <legend>{option}</legend>
+                    <div className="adm-cover-options">
+                      <button type="button" aria-pressed={!selected} onClick={() => assign()}>지정 안 함</button>
+                      {photos.map((photo, index) => (
+                        <button type="button" key={photo.src} aria-pressed={selected === photo}
+                          aria-label={option + ' 이미지 ' + (index + 1)} onClick={() => assign(photo.src)}>
+                          <img src={photo.src} alt="" />
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
+                )
+              })}
+            </div>
+          )}
         </section>
         <div className="adm-stack">
           <PhotoInput

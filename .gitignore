@@ -13,3 +13,5 @@ preview/
 .dev.vars*
 .wrangler/
 .sites-runtime/
+
+dist-cloudflare/

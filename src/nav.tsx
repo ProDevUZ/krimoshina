@@ -2,7 +2,8 @@ import { useSyncExternalStore, type ComponentProps } from 'react'
 
 export const isDemo = document.documentElement.dataset.demo === 'true'
 export const url = (path: string) => (isDemo ? '#' + path : path)
-export const productUrl = (id: string) => '/product/' + encodeURIComponent(id)
+export const productUrl = (id: string, version = '') =>
+  '/product/' + encodeURIComponent(id) + (version ? '?' + new URLSearchParams({ version }) : '')
 export const listing = (category = '', q = '') => {
   const params = new URLSearchParams()
   if (category) params.set('category', category)

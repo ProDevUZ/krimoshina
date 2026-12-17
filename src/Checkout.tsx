@@ -1,9 +1,12 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { Check, ShoppingBag, X } from 'lucide-react'
+import { Check, X } from 'lucide-react'
+import { ShoppingBag } from './storeIcons'
 import { isDemo, Link, navigate, productUrl } from './nav'
 import { Counter, Empty } from './parts'
-import { delivery, key, read, useStore, won, write } from './state'
+import { Spark } from './Showcase'
+import { key, read, useStore, won, write } from './state'
 import type { Customer } from './types'
+import { variantCover } from './variantCover'
 import './checkout.css'
 
 const fields = {
@@ -13,6 +16,29 @@ const fields = {
   note: ['요청 사항', '요청 사항이 있으면 적어 주세요', 500, 'off'],
 } as const
 type Errors = Partial<Record<keyof Customer, string>>
+
+const orderSteps = ['장바구니', '주문서 작성', '접수 완료'] as const
+function OrderProgress({ step }: { step: 0 | 1 | 2 }) {
+  return (
+    <ol className="order-progress" aria-label="주문 진행 단계">
+      {orderSteps.map((label, i) => (
+        <li key={label} aria-current={i === step ? 'step' : undefined}>
+          <span>
+            {i === step ? (
+              <Spark />
+            ) : i < step ? (
+              <Check size={14} aria-hidden="true" />
+            ) : (
+              <i aria-hidden="true" />
+            )}
+            {label}
+          </span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 function validate({ name, phone, address, note }: Customer) {
   const errors: Errors = {}
   if (!name || name.length > 60) errors.name = '받는 분의 이름을 60자 이내로 입력해 주세요.'
@@ -26,63 +52,75 @@ function validate({ name, phone, address, note }: Customer) {
 
 function Items({ edit }: { edit: boolean }) {
   const { cart, lines, setCart } = useStore()
-  return (
-    <ul className={edit ? 'basket-items' : 'basket-items compact'}>
-      {lines.map(({ p, option, productId, quantity, price, invalid, changed }, i) => (
-        <li key={JSON.stringify([productId, option])}>
-          {p ? (
-            <Link to={productUrl(productId)}>
-              <img src={p.images[0]} alt={p.name} />
-            </Link>
+  const rows = lines.map(({ p, option, productId, quantity, price, invalid, changed }, i) => (
+    <li key={JSON.stringify([productId, option])}>
+      {p ? (
+        <Link to={productUrl(productId, option)}>
+          <img src={variantCover(p, option) ?? p.images[0]} alt={[p.name, option].filter(Boolean).join(' · ')} />
+        </Link>
+      ) : (
+        <ShoppingBag />
+      )}
+      <div className="basket-text">
+        <strong>{p?.name ?? '판매 종료 상품'}</strong>
+        {edit ? (
+          <small>{[option, p && won(p.price)].filter(Boolean).join(' · ')}</small>
+        ) : (
+          <small>
+            {option && <b className="checkout-option">{option} · </b>}
+            {quantity}개{quantity > 1 && p && ' × ' + won(p.price)}
+          </small>
+        )}
+        {invalid ? (
+          <small className="basket-error">현재 구매할 수 없습니다. 장바구니에서 삭제해 주세요.</small>
+        ) : (
+          changed && (
+            <small className="basket-error">가격이 변경됐어요. 이전 가격은 {won(price)}입니다.</small>
+          )
+        )}
+        {edit &&
+          !invalid &&
+          (changed && p ? (
+            <button
+              className="basket-accept"
+              type="button"
+              onClick={() => setCart(cart.map((c, j) => (i === j ? { ...c, price: p.price } : c)))}
+            >
+              변경된 가격 적용
+            </button>
           ) : (
-            <ShoppingBag />
-          )}
-          <div className="basket-text">
-            <strong>{p?.name ?? '판매 종료 상품'}</strong>
-            <small>
-              {[option, p && won(p.price)].filter(Boolean).join(' · ')}
-              {!edit && ' × ' + quantity + '개'}
-            </small>
-            {invalid ? (
-              <small className="basket-error">현재 구매할 수 없습니다. 장바구니에서 삭제해 주세요.</small>
-            ) : (
-              changed && (
-                <small className="basket-error">가격이 변경됐어요. 이전 가격은 {won(price)}입니다.</small>
-              )
-            )}
-            {edit &&
-              !invalid &&
-              (changed && p ? (
-                <button
-                  className="basket-accept"
-                  type="button"
-                  onClick={() => setCart(cart.map((c, j) => (i === j ? { ...c, price: p.price } : c)))}
-                >
-                  변경된 가격 적용
-                </button>
-              ) : (
-                <Counter
-                  n={quantity}
-                  set={(n) => setCart(cart.map((c, j) => (i === j ? { ...c, quantity: n } : c)))}
-                />
-              ))}
-          </div>
-          <div className="basket-end">
-            {edit && (
-              <button
-                className="icon-btn"
-                type="button"
-                aria-label="상품 삭제"
-                onClick={() => setCart(cart.filter((_, j) => i !== j))}
-              >
-                <X size={19} />
-              </button>
-            )}
-            {p && <b>{won(p.price * quantity)}</b>}
-          </div>
-        </li>
-      ))}
-    </ul>
+            <Counter
+              n={quantity}
+              set={(n) => setCart(cart.map((c, j) => (i === j ? { ...c, quantity: n } : c)))}
+            />
+          ))}
+      </div>
+      <div className="basket-end">
+        {edit && (
+          <button
+            className="icon-btn"
+            type="button"
+            aria-label="상품 삭제"
+            onClick={() => setCart(cart.filter((_, j) => i !== j))}
+          >
+            <X size={19} />
+          </button>
+        )}
+        {p && (edit || lines.length > 1) && <b>{won(p.price * quantity)}</b>}
+      </div>
+    </li>
+  ))
+  if (edit) return <ul className="basket-items">{rows}</ul>
+  return (
+    <>
+      <ul className="basket-items compact">{rows[0]}</ul>
+      {rows.length > 1 && (
+        <details className="checkout-more">
+          <summary>다른 주문 상품 {rows.length - 1}종</summary>
+          <ul className="basket-items compact">{rows.slice(1)}</ul>
+        </details>
+      )}
+    </>
   )
 }
 
@@ -97,7 +135,7 @@ function receipt() {
 }
 
 export function Checkout({ edit }: { edit: boolean }) {
-  const { count, total, cart, setCart, blocked } = useStore()
+  const { count, total, cart, setCart, blocked, delivery } = useStore()
   const [errors, report] = useState<Errors>({})
   const [issue, fail] = useState('')
   const [stale, setStale] = useState(false)
@@ -151,18 +189,43 @@ export function Checkout({ edit }: { edit: boolean }) {
     }
   }
 
+  const cartStep = edit || !count
+  const heading = (
+    <div className="purchase-head">
+      <h1>{cartStep ? '장바구니' : '주문서 작성'}</h1>
+      <OrderProgress step={cartStep ? 0 : 1} />
+    </div>
+  )
   if (!count)
     return (
-      <Empty title="장바구니가 비어 있어요.">
-        <Link to="/catalog" className="btn">
-          쇼핑 계속하기
-        </Link>
-      </Empty>
+      <section className="wrap purchase">
+        {heading}
+        <Empty title="장바구니가 비어 있어요.">
+          <Link to="/catalog" className="btn">
+            쇼핑 계속하기
+          </Link>
+        </Empty>
+      </section>
     )
+  const totals = (
+    <>
+      <div className="purchase-amount" aria-live="polite">
+        상품 합계 <b>{won(total)}</b>
+      </div>
+      <p>{delivery}</p>
+    </>
+  )
   return (
     <form className="wrap purchase" noValidate onSubmit={submit}>
-      <h1>{edit ? '장바구니' : '주문서 작성'}</h1>
-      <div className="purchase-split">
+      {heading}
+      <div className={edit ? 'purchase-split' : 'purchase-split checkout-split'}>
+        {!edit && (
+          <aside className="checkout-summary" aria-labelledby="checkout-items">
+            <h2 id="checkout-items">주문 상품 <small>{count}개</small></h2>
+            <Items edit={false} />
+            {totals}
+          </aside>
+        )}
         <section>
           <h2>{edit ? '선택 상품 (' + count + '개)' : '배송 정보'}</h2>
           {edit ? (
@@ -205,13 +268,8 @@ export function Checkout({ edit }: { edit: boolean }) {
             </fieldset>
           )}
         </section>
-        <aside>
-          <h2>{edit ? '주문 요약' : '주문 상품 (' + count + '개)'}</h2>
-          {!edit && <Items edit={false} />}
-          <div className="purchase-amount" aria-live="polite">
-            상품 합계 <b>{won(total)}</b>
-          </div>
-          <p>{delivery}</p>
+        <aside className="purchase-actions">
+          {edit && <><h2>주문 요약</h2>{totals}</>}
           {restricted && (
             <p className="basket-error" role="alert">
               {cart.length > 100
@@ -256,10 +314,12 @@ export function Checkout({ edit }: { edit: boolean }) {
 }
 
 export function Receipt() {
+  const { delivery } = useStore()
   const id = receipt()
   if (!id) return <Empty title="이 창에서 접수한 주문이 없습니다." />
   return (
     <section className="wrap purchase-ticket">
+      <OrderProgress step={2} />
       <span>
         <Check size={34} strokeWidth={2.5} />
       </span>

@@ -35,6 +35,7 @@ async function api(req, res, path, store, auth) {
   auth.require(req)
   const route = path.slice('/api/admin/'.length)
   if (route === 'catalog' && method === 'GET') return json(res, store.catalog(true))
+  if (route === 'catalog' && method === 'PATCH') return json(res, store.editCatalog(await jsonBody(req)))
   if (route === 'orders' && method === 'GET') return json(res, store.listOrders())
   if (/^orders\/[^/]+$/.test(route) && method === 'PATCH') {
     return json(res, store.updateOrder(route.split('/')[1], await jsonBody(req)))

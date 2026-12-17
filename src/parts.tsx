@@ -1,4 +1,5 @@
-import { Heart, Minus, Plus, ShoppingBag } from 'lucide-react'
+import { Heart, Minus, Plus } from 'lucide-react'
+import { ShoppingBag } from './storeIcons'
 import { type ReactNode } from 'react'
 import { Link, productUrl } from './nav'
 import { useStore, won } from './state'
@@ -69,7 +70,14 @@ export function ProductGrid({ items }: { items: Product[] }) {
             <div className="card-info">
               <small>{p.artist}</small>
               <h3>{p.name}</h3>
-              <strong>{won(p.price)}</strong>
+              <div className="card-price">
+                <strong>{won(p.price)}</strong>
+                {p.options.length > 1 && (
+                  <span>
+                    {p.options.every((name) => name.endsWith('버전')) ? '버전' : '옵션'} {p.options.length}종
+                  </span>
+                )}
+              </div>
             </div>
           </Link>
           <Like p={p} />

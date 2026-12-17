@@ -7,7 +7,7 @@ const root = resolve(import.meta.dirname, '..')
 const output = resolve(process.argv[2] ?? resolve(root, 'preview/ONBEAT.html'))
 const read = (path) => readFileSync(resolve(root, path), 'utf8')
 const seed = JSON.parse(read('server/seed.json'))
-const types = { '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' }
+const types = { '.webp': 'image/webp', '.avif': 'image/avif', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' }
 
 function dataUrl(path) {
   const type = types[extname(path)]

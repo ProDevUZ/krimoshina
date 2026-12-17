@@ -1,0 +1,27 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "onbeat",
+  "main": "worker/cloudflare.js",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false,
+  "assets": {
+    "directory": "./dist-cloudflare",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api", "/api/*", "/uploads/*", "/login"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "onbeat-db",
+      "database_id": "871ea736-3728-4327-8846-a7c89c898e42",
+      "migrations_dir": "./drizzle"
+    }
+  ],
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "onbeat-media" }],
+  "ratelimits": [
+    { "name": "REQUEST_LIMIT", "namespace_id": "87173642", "simple": { "limit": 10, "period": 60 } }
+  ]
+}

@@ -5,16 +5,16 @@ import { type Controls, Empty, money, normalized, Pagination, request, SearchFie
 import { downloadCsv, koreaDay } from './reports'
 
 const statuses: Record<OrderStatus, string> = {
-  new: '신규',
-  confirmed: '확인 완료',
-  completed: '처리 완료',
-  cancelled: '취소',
+  new: 'New',
+  confirmed: 'Confirmed',
+  completed: 'Completed',
+  cancelled: 'Cancelled',
 }
 const statusKeys = Object.keys(statuses) as OrderStatus[]
-const dateFormatter = new Intl.DateTimeFormat('ko-KR', {
+const dateFormatter = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Seoul',
   year: 'numeric',
-  month: '2-digit',
+  month: 'short',
   day: '2-digit',
   hourCycle: 'h23',
   hour: '2-digit',
@@ -37,8 +37,8 @@ export type Filters = {
 }
 
 function eventLabel(event: OrderEvent) {
-  const changes = event.fields.map((key) => ({ memo: '관리자 메모', carrier: '택배사', tracking: '운송장 번호' })[key])
-  return changes.length ? changes.join(' · ') + ' 변경' : ''
+  const changes = event.fields.map((key) => ({ memo: 'Admin note', carrier: 'Carrier', tracking: 'Tracking number' })[key])
+  return changes.length ? changes.join(' · ') + ' updated' : ''
 }
 
 type ListProps = {
@@ -52,7 +52,7 @@ function OrderHistory({ orders, filters, onFilter, onOpen }: ListProps) {
   const { text, from = '', until = '', status } = filters
   const query = normalized(text)
   const entries = orders.flatMap((order) => [
-    { order, at: order.createdAt, status: 'new' as const, label: '주문 접수' },
+    { order, at: order.createdAt, status: 'new' as const, label: 'Order placed' },
     ...(order.history ?? []).map((event) => ({
       order, at: event.at, status: event.status,
       label: [event.from !== event.status && statuses[event.from] + ' → ' + statuses[event.status], eventLabel(event)]
@@ -68,20 +68,20 @@ function OrderHistory({ orders, filters, onFilter, onOpen }: ListProps) {
   function filter(patch: Partial<Filters>) { onFilter({ ...filters, ...patch, page: 1 }) }
   return <>
     <div className="adm-toolbar">
-      <h2>변경 이력 <span>{entries.length}</span></h2>
-      <SearchField value={text} onChange={(text) => filter({ text })} placeholder="주문 번호, 이름, 연락처, 변경 내용 검색" />
+      <h2>Order history <span>{entries.length}</span></h2>
+      <SearchField value={text} onChange={(text) => filter({ text })} placeholder="Search orders, customers or changes" />
     </div>
     <div className="adm-batch adm-dates">
-      <label>시작일<input type="date" value={from} max={until} onChange={(e) => filter({ from: e.target.value })} /></label>
-      <label>종료일<input type="date" value={until} min={from} onChange={(e) => filter({ until: e.target.value })} /></label>
-      <SelectField label="변경 후 상태" value={status} onChange={(v) => filter({ status: v as Filters['status'] })}>
-        <option value="all">전체 상태</option>
+      <label>From<input type="date" value={from} max={until} onChange={(e) => filter({ from: e.target.value })} /></label>
+      <label>To<input type="date" value={until} min={from} onChange={(e) => filter({ until: e.target.value })} /></label>
+      <SelectField label="New status" value={status} onChange={(v) => filter({ status: v as Filters['status'] })}>
+        <option value="all">All statuses</option>
         {statusKeys.map((key) => <option key={key} value={key}>{statuses[key]}</option>)}
       </SelectField>
       {(from || until || text || status !== 'all') && <button className="adm-link" onClick={() =>
-        onFilter({ history: true, text: '', status: 'all' })}>필터 초기화</button>}
+        onFilter({ history: true, text: '', status: 'all' })}>Reset filters</button>}
       <button className="adm-download" disabled={!entries.length} onClick={() => downloadCsv('history', [
-        ['변경 일시 (KST)', '주문 번호', '변경 내용', '변경 후 상태'],
+        ['Changed at (KST)', 'Order ID', 'Changes', 'New status'],
         ...entries.map((e) => [dateFormatter.format(new Date(e.at)), e.order.id, e.label, statuses[e.status]]),
       ])}><Download size={16} />CSV</button>
     </div>
@@ -92,7 +92,7 @@ function OrderHistory({ orders, filters, onFilter, onOpen }: ListProps) {
           <span><b>{order.id}</b><small>{dateFormatter.format(new Date(at))} KST</small></span>
           <span>{label}</span><Status value={status} /><ChevronRight size={16} />
         </button>)}
-      {!entries.length && <Empty><History />표시할 주문 이력이 없습니다.</Empty>}
+      {!entries.length && <Empty><History />No order history to display.</Empty>}
     </div>
     <Pagination page={page} total={pages} onPage={(page) => onFilter({ ...filters, page })} />
   </>
@@ -102,11 +102,11 @@ export function Orders(props: ListProps) {
   const { filters, onFilter } = props
   return <>
     <div className="studio-switch order-views">
-      <button aria-pressed={!filters.history} onClick={() => { if (filters.history) onFilter({ status: 'all', text: '' }) }}>
-        <ListOrdered size={17} />주문 목록
+      <button aria-pressed={!filters.history} onClick={() => { if (filters.history) onFilter({ status: 'all', text: '', from: filters.from, until: filters.until }) }}>
+        <ListOrdered size={17} />Order list
       </button>
-      <button aria-pressed={!!filters.history} onClick={() => { if (!filters.history) onFilter({ status: 'all', text: '', history: true }) }}>
-        <History size={17} />변경 이력
+      <button aria-pressed={!!filters.history} onClick={() => { if (!filters.history) onFilter({ status: 'all', text: '', history: true, from: filters.from, until: filters.until }) }}>
+        <History size={17} />Order history
       </button>
     </div>
     {filters.history ? <OrderHistory {...props} /> : <OrderList {...props} />}
@@ -133,14 +133,14 @@ function OrderList({ orders, filters, onFilter, onOpen }: ListProps) {
   const choices = ['all', ...statusKeys] as const
   return (
     <>
-      <div className="adm-status-tabs" role="group" aria-label="주문 상태 필터">
+      <div className="adm-status-tabs" role="group" aria-label="Order status filter">
         {choices.map((key) => (
           <button
             key={key}
             aria-pressed={key === status}
             onClick={() => onFilter({ ...filters, status: key, page: 1 })}
           >
-            <span>{key === 'all' ? '전체' : statuses[key]}</span>
+            <span>{key === 'all' ? 'All' : statuses[key]}</span>
             <strong>
               {key === 'all' ? matches.length : matches.filter((order) => order.status === key).length}
             </strong>
@@ -149,50 +149,50 @@ function OrderList({ orders, filters, onFilter, onOpen }: ListProps) {
       </div>
       <div className="adm-toolbar">
         <h2>
-          주문 목록 <span>{filtered.length}</span>
+          Order list <span>{filtered.length}</span>
         </h2>
         <SearchField
           value={text}
-          placeholder="주문 번호, 이름, 연락처, 상품, 송장 검색"
+          placeholder="Search orders or tracking"
           onChange={(value) => onFilter({ ...filters, text: value, page: 1 })}
         />
       </div>
       <div className="adm-batch adm-dates">
-        <label>시작일<input type="date" value={from} max={until} onChange={(e) => onFilter({ ...filters, from: e.target.value, page: 1 })} /></label>
-        <label>종료일<input type="date" value={until} min={from} onChange={(e) => onFilter({ ...filters, until: e.target.value, page: 1 })} /></label>
-        <SelectField label="배송 필터" value={filters.shipping ?? 'all'} onChange={(shipping) =>
+        <label>From<input type="date" value={from} max={until} onChange={(e) => onFilter({ ...filters, from: e.target.value, page: 1 })} /></label>
+        <label>To<input type="date" value={until} min={from} onChange={(e) => onFilter({ ...filters, until: e.target.value, page: 1 })} /></label>
+        <SelectField label="Tracking status" value={filters.shipping ?? 'all'} onChange={(shipping) =>
           onFilter({ ...filters, shipping: shipping as Filters['shipping'], page: 1 })}>
-          <option value="all">전체 배송</option><option value="missing">송장 입력 대기</option><option value="tracked">송장 등록</option>
+          <option value="all">All shipments</option><option value="missing">No tracking</option><option value="tracked">With tracking</option>
         </SelectField>
-        <SelectField label="주문 정렬" value={filters.sort ?? 'latest'} onChange={(sort) =>
+        <SelectField label="Sort orders" value={filters.sort ?? 'latest'} onChange={(sort) =>
           onFilter({ ...filters, sort: sort as Filters['sort'], page: 1 })}>
-          <option value="latest">최신순</option><option value="oldest">오래된 순</option><option value="highest">금액 높은 순</option>
+          <option value="latest">Newest first</option><option value="oldest">Oldest first</option><option value="highest">Highest total</option>
         </SelectField>
-        {(from || until || text || status !== 'all' || filters.shipping || filters.sort) && <button className="adm-link" onClick={() => onFilter({ status: 'all', text: '' })}>필터 초기화</button>}
+        {(from || until || text || status !== 'all' || filters.shipping || filters.sort) && <button className="adm-link" onClick={() => onFilter({ status: 'all', text: '' })}>Reset filters</button>}
         <button className="adm-download" disabled={!filtered.length} onClick={() => downloadCsv('orders', [
-          ['주문 번호', '접수 일시 (한국)', '상태', '상품', '합계', '택배사', '송장 번호'],
+          ['Order ID', 'Placed at (KST)', 'Status', 'Product', 'Total', 'Carrier', 'Tracking number'],
           ...filtered.map((o) => [o.id, dateFormatter.format(new Date(o.createdAt)), statuses[o.status],
             o.items.map((i) => [i.name, i.option, '×' + i.quantity].filter(Boolean).join(' ')).join(' / '),
             o.total, o.carrier ?? '', o.tracking ?? '']),
         ])}><Download size={16} /> CSV</button>
       </div>
       <div className="order-totals">
-        <span>선택 기간 주문 <b>{filtered.length}건</b></span>
-        <span>취소 제외 <b>{money(filtered.reduce((sum, o) => o.status === 'cancelled' ? sum : sum + o.total, 0))}</b></span>
-        <span>처리 완료 <b>{money(filtered.reduce((sum, o) => o.status === 'completed' ? sum + o.total : sum, 0))}</b></span>
+        <span>Orders <b>{filtered.length}</b></span>
+        <span>Excl. cancelled <b>{money(filtered.reduce((sum, o) => o.status === 'cancelled' ? sum : sum + o.total, 0))}</b></span>
+        <span>Completed <b>{money(filtered.reduce((sum, o) => o.status === 'completed' ? sum + o.total : sum, 0))}</b></span>
       </div>
       <div className="adm-list adm-orders">
         <div className="adm-list-label">
-          <span>주문 번호 / 접수 일시 (한국 시간)</span>
-          <span>주문자 / 연락처</span>
-          <span>상품 합계</span>
-          <span>처리 상태</span>
+          <span>Order ID / Placed at (KST)</span>
+          <span>Customer / Phone</span>
+          <span>Subtotal</span>
+          <span>Status</span>
         </div>
         {filtered.slice((page - 1) * 20, page * 20).map((order) => (
           <button key={order.id} className="adm-row" onClick={() => onOpen(order.id)}>
             <span className="adm-ident">
               <b>{order.id}</b>
-              <small>{order.items[0].name}{order.items.length > 1 && ' 외 ' + (order.items.length - 1) + '개'}</small>
+              <small>{order.items[0].name}{order.items.length > 1 && ' + ' + (order.items.length - 1) + ' more'}</small>
               <small>{dateFormatter.format(new Date(order.createdAt))}</small>
             </span>
             <span className="adm-buyer">
@@ -207,7 +207,7 @@ function OrderList({ orders, filters, onFilter, onOpen }: ListProps) {
         {!filtered.length && (
           <Empty>
             <Inbox size={30} strokeWidth={1.5} aria-hidden="true" />
-            {!orders.length ? '아직 접수된 주문이 없습니다.' : '조건에 맞는 주문이 없습니다.'}
+            {!orders.length ? 'No orders yet.' : 'No matching orders.'}
           </Empty>
         )}
       </div>
@@ -242,7 +242,7 @@ export function OrderDetail({
       <div className="adm-columns">
         <div className="adm-stack">
         <section className="adm-panel">
-          <h2>주문 상품</h2>
+          <h2>Order items</h2>
           {order.items.map((item, index) => (
             <div className="adm-line" key={index}>
               <img alt="" src={item.image} />
@@ -251,44 +251,44 @@ export function OrderDetail({
                 <b>{item.name}</b>
                 <small>
                   {item.option && item.option + ' · '}
-                  {money(item.price)} × {item.quantity}개
+                  {money(item.price)} × {item.quantity}
                 </small>
               </div>
               <b>{money(item.price * item.quantity)}</b>
             </div>
           ))}
           <div className="adm-total">
-            <b>상품 합계</b>
+            <b>Subtotal</b>
             <strong>{money(order.total)}</strong>
           </div>
         </section>
         <section className="adm-panel">
-          <h2>주문 변경 이력</h2>
+          <h2>Order history</h2>
           <ol className="order-trail">
             {[...(order.history ?? [])].reverse().map((event, index) =>
               <li key={index}>
-                <strong>{event.from !== event.status ? statuses[event.from] + ' → ' + statuses[event.status] : '주문 정보 수정'}</strong>
+                <strong>{event.from !== event.status ? statuses[event.from] + ' → ' + statuses[event.status] : 'Order details updated'}</strong>
                 {!!event.fields.length && <span>{eventLabel(event)}</span>}
                 <small>{dateFormatter.format(new Date(event.at))} KST</small>
               </li>)}
-            <li><strong>주문 접수</strong><small>{dateFormatter.format(new Date(order.createdAt))} KST</small></li>
+            <li><strong>Order placed</strong><small>{dateFormatter.format(new Date(order.createdAt))} KST</small></li>
           </ol>
         </section>
         </div>
         <div className="adm-stack">
           <section className="adm-panel">
-            <h2>주문 처리</h2>
-            <p className="adm-sub">{dateFormatter.format(new Date(order.createdAt))} (한국 시간)</p>
+            <h2>Manage order</h2>
+            <p className="adm-sub">{dateFormatter.format(new Date(order.createdAt))} KST</p>
             <div className="adm-fields adm-shipment">
-              <label>택배사<input maxLength={60} value={carrier} disabled={busy} onChange={(e) => setCarrier(e.target.value)} /></label>
-              <label>운송장 번호<input maxLength={80} value={tracking} disabled={busy} onChange={(e) => setTracking(e.target.value)} /></label>
-              <label>관리자 메모<textarea maxLength={1000} rows={3} value={memo} disabled={busy} onChange={(e) => setMemo(e.target.value)} /></label>
+              <label>Carrier<input maxLength={60} value={carrier} disabled={busy} onChange={(e) => setCarrier(e.target.value)} /></label>
+              <label>Tracking number<input maxLength={80} value={tracking} disabled={busy} onChange={(e) => setTracking(e.target.value)} /></label>
+              <label>Admin note<textarea maxLength={1000} rows={3} value={memo} disabled={busy} onChange={(e) => setMemo(e.target.value)} /></label>
             </div>
             {status !== order.status && (order.status === 'cancelled' || status === 'cancelled') &&
-              <p className="adm-sub">{status === 'cancelled' ? '저장 시 차감한 재고를 복원합니다.' : '저장 시 현재 재고에서 주문 수량을 차감합니다.'}</p>}
+              <p className="adm-sub">{status === 'cancelled' ? 'Saving will return these items to stock.' : 'Saving will deduct these items from stock.'}</p>}
             <div className="adm-actions">
               <SelectField
-                label="주문 상태"
+                label="Order status"
                 value={status}
                 disabled={busy}
                 onChange={(next) => setStatus(next as OrderStatus)}
@@ -312,26 +312,26 @@ export function OrderDetail({
                     setMemo(updated.memo ?? '')
                     setCarrier(updated.carrier ?? '')
                     setTracking(updated.tracking ?? '')
-                  }, '주문 정보를 저장했습니다.')
+                  }, 'Order saved.')
                 }
               >
-                {busy ? <Spinner /> : <Check size={16} />}저장
+                {busy ? <Spinner /> : <Check size={16} />}Save
               </button>
             </div>
           </section>
           <section className="adm-panel">
-            <h2>배송 정보</h2>
+            <h2>Shipping details</h2>
             <dl className="adm-info">
-              <dt>받는 분</dt>
+              <dt>Recipient</dt>
               <dd>{order.name}</dd>
-              <dt>연락처</dt>
+              <dt>Phone</dt>
               <dd>
                 <a href={'tel:' + order.phone}>{order.phone}</a>
               </dd>
-              <dt>주소</dt>
+              <dt>Address</dt>
               <dd>{order.address}</dd>
-              <dt>요청 사항</dt>
-              <dd>{order.note || '없음'}</dd>
+              <dt>Delivery notes</dt>
+              <dd>{order.note || 'None'}</dd>
             </dl>
           </section>
         </div>

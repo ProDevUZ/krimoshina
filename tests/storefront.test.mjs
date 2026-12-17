@@ -21,6 +21,8 @@ await build({
     import {StoreProvider} from './src/state'
     import {Shop} from './src/Shop'
     import {Orders,OrderDetail} from './src/admin/Orders'
+    import {Reports} from './src/admin/Analytics'
+    export {saveReportView} from './src/admin/Analytics'
     export {installDemo} from './src/demo'
     export function render(catalog,path){
       return renderToStaticMarkup(<StoreProvider catalog={catalog}><Shop page={new URL(path,'https://store.example/')}/></StoreProvider>)
@@ -30,6 +32,9 @@ await build({
         <Orders orders={orders} filters={{status:'all',text:''}}/>
         <OrderDetail order={orders[0]} controls={{busy:false}}/>
       </>)
+    }
+    export function analytics(catalog,orders){
+      return renderToStaticMarkup(<Reports catalog={catalog} orders={orders}/>)
     }
   `,
   },
@@ -45,7 +50,7 @@ globalThis.document = { documentElement: { dataset: {} } }
 const entries = new Map()
 globalThis.localStorage = { getItem: (k) => entries.get(k) ?? null, setItem: (k, v) => entries.set(k, v) }
 globalThis.window = {}
-const { render, admin, installDemo } = await import(pathToFileURL(outfile))
+const { render, admin, installDemo, analytics, saveReportView } = await import(pathToFileURL(outfile))
 const line = { productId: '1', option: '구름 버전', price: 22800, quantity: 2 }
 const order = {
   name: '테스트',
@@ -138,6 +143,35 @@ test('guest checkout collects only contact, address and an optional note', () =>
   entries.clear()
 })
 
+test('Analytics restores its date range, metric, ranking and page from the original history entry', (t) => {
+  const localHistory = { state: { adminPosition: 3 }, replaceState(state) { this.state = state } }
+  globalThis.history = localHistory
+  t.after(() => { delete globalThis.history })
+  const orders = Array.from({ length: 11 }, (_, i) => ({
+    createdAt: '2026-12-15T03:00:00Z', status: 'completed', total: 1000, phone: '010',
+    items: [{ productId: String(i), artist: 'Artist ' + i, quantity: 1, price: 1000 }],
+  }))
+  const period = { range: 'custom', from: '2026-12-03', until: '2026-12-16' }
+  saveReportView({ period })
+  saveReportView({ metric: 'sum' })
+  saveReportView({ group: 'artist', page: 2 })
+  saveReportView({ scroll: 142 })
+  const original = localHistory.state
+  assert.equal(original.adminPosition, 3)
+  assert.equal(original.report.scroll, 142)
+  localHistory.state = { adminPosition: 4 }
+  assert.match(analytics(catalog, orders), /selected="">Last 7 days/)
+  localHistory.state = original
+  const restored = analytics(catalog, orders)
+  assert.match(restored, /selected="">Custom/)
+  assert.match(restored, /value="2026-12-03"/)
+  assert.match(restored, /value="2026-12-16"/)
+  assert.match(restored, /aria-pressed="true">Revenue/)
+  assert.match(restored, /View orders for 2026-12-15 · ₩11,000/)
+  assert.match(restored, /selected="">By artist/)
+  assert.match(restored, /aria-current="page">2/)
+})
+
 test('offline preview creates a single receipt that the authenticated admin can view and update', async () => {
   installDemo(catalog)
   const call = (path, method = 'GET', data) =>
@@ -154,7 +188,9 @@ test('offline preview creates a single receipt that the authenticated admin can 
   assert.equal(orders[0].items[0].image, '/media/p1.webp')
   const html = admin(orders)
   assert(html.includes(one.id))
-  assert.match(html, /45,600원/)
+  assert.match(html, /₩45,600/)
+  assert.match(html, /Order history/)
+  assert.match(html, /Shipping details/)
   assert.match(html, /구름 버전/)
   const updated = await (await call('admin/orders/' + one.id, 'PATCH', { status: 'confirmed' })).json()
   assert.equal(updated.status, 'confirmed')

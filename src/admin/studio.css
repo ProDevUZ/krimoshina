@@ -260,7 +260,7 @@
   .adm-head .adm-brand { margin: 0; }
   .adm-head nav button:nth-child(3), .adm-head nav button:nth-child(6) { margin-top: 0; }
   .adm-head .adm-wrap { height: auto; }
-  .adm-head nav button { font-size: .85rem; }
+  .adm-head nav button { font-size: .8rem; flex-direction: column; gap: 3px; padding: 6px 0; }
 }
 @media (max-width: 880px) {
   .adm-shell .adm-overview, .studio-split, .campaign-grid { grid-template-columns: minmax(0, 1fr); }
@@ -283,21 +283,28 @@
   .adm-shell .adm-metrics { grid-template-columns: 1fr 1.2fr; gap: 14px 0; }
   .adm-metrics > :nth-child(2) { padding-right: 0; }
   .adm-shell .adm-metrics strong { font-size: 1.45rem; }
-  .adm-head nav { overflow-x: auto; grid-template-columns: repeat(8, minmax(44px, 1fr)); scrollbar-width: none; }
+  .adm-head nav { grid-template-columns: repeat(4, minmax(0, 1fr)); padding-bottom: 6px; }
   .adm-head .adm-wrap { width: calc(100% - 16px); }
   .adm-head .adm-brand { margin-left: 10px; }
   .adm-head .adm-quick { gap: 6px; }
   .adm-head .adm-quick button { width: 44px; justify-content: center; }
   .adm .adm-tools .adm-more, .adm .adm-tools .adm-danger { padding-inline: 5px; }
-  .adm-head nav button { border-radius: 8px 8px 0 0; }
+  .adm-head nav button { border-radius: 8px; min-height: 48px; font-size: .75rem; }
+  .adm-status-tabs { grid-template-columns: minmax(44px, .75fr) minmax(44px, .75fr) 1.2fr 1.25fr 1.15fr; }
+  .adm-status-tabs button { padding-inline: 1px; font-size: clamp(.69rem, 3.1vw, .875rem); }
+  .adm-status-tabs strong { font-size: clamp(1.125rem, 5vw, 1.375rem); white-space: nowrap; }
   .adm .adm-list, .adm-shell .adm-contacts { padding-inline: 12px; }
   .adm-shell .adm-drops .adm-records { gap: 12px; }
   .adm-shell .adm-recent .adm-summary-row img { width: 32px; }
   .adm-shell .adm-summary-row { gap: 6px; grid-template-columns: auto minmax(0, 1fr) auto auto; }
   .adm-shell .adm-summary-row .adm-chip { font-size: .76rem; padding-inline: 6px; }
-  .stock-summary { gap: 17px; margin-bottom: 12px; }
-  .stock-summary button { font-size: .86rem; }
+  .stock-summary { gap: 6px; margin-bottom: 12px; justify-content: space-between; }
+  .stock-summary button { min-width: 44px; font-size: clamp(.7rem, 3.15vw, .86rem); }
+  .stock-summary button b { display: block; font-size: 1rem; margin: 2px 0 0; }
   .studio-panel .adm-section-title h2 { font-size: 1.05rem; }
+  .studio-panel .adm-section-title, .campaign-actions { flex-wrap: wrap; }
+  .ranking .adm-section-title h2 { flex-basis: 100%; }
+  .ranking .adm-select { margin: 0 auto 0 0; }
   .studio-switch button { padding: 0 9px; min-height: 40px; }
   .trend-bars { height: 98px; }
   .trend-bars :is(b,small) { font-size: .73rem; }

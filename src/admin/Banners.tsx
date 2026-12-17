@@ -50,7 +50,7 @@ export function Banners({ catalog, controls, save }: {
   }, [catalog.settings?.banners])
   const stateOf = (b: Banner) => {
     const p = products.get(b.productId)
-    return !b.enabled ? '숨김' : !p?.visible ? '상품 비공개' : !selling(p) ? '품절' : '게시 중'
+    return !b.enabled ? 'Hidden' : !p?.visible ? 'Product hidden' : !selling(p) ? 'Sold out' : 'Live'
   }
   function update(next: Banner[], focus = index) {
     setList(next)
@@ -68,34 +68,34 @@ export function Banners({ catalog, controls, save }: {
   }
   function upload(field: 'image' | 'mobile', file: File) {
     run(async () => {
-      if (file.size > 5 * 1024 * 1024) throw new Error('5MB 이하의 이미지를 선택해 주세요.')
+      if (file.size > 5 * 1024 * 1024) throw new Error('Choose an image up to 5 MB.')
       const { url } = await request<{ url: string }>('images', 'POST', file)
       edit({ [field]: url })
       preview(field === 'mobile')
     })
   }
   return <div className="adm-settings">
-    <Heading title="배너 관리">
+    <Heading title="Banners">
       <div className="adm-tools">
-        {changed(list) && <button className="adm-link" disabled={busy} onClick={() => update(initial, 0)}>되돌리기</button>}
+        {changed(list) && <button className="adm-link" disabled={busy} onClick={() => update(initial, 0)}>Revert</button>}
         <button className="adm-btn" disabled={busy || !changed(list) || list.some((b) => !b.title.trim())}
-          onClick={() => save(list)}>{busy ? <Spinner /> : <Check size={17} />}저장</button>
+          onClick={() => save(list)}>{busy ? <Spinner /> : <Check size={17} />}Save</button>
       </div>
     </Heading>
     <fieldset disabled={busy} className="campaign-grid">
       <section className="campaign-lineup">
-        <h2>메인 배너 <span>{list.length} / 12</span></h2>
-        <p className="adm-sub">위에서부터 순서대로 표시됩니다. 비공개·품절 상품은 자동으로 숨겨집니다.</p>
+        <h2>Store banners <span>{list.length} / 12</span></h2>
+        <p className="adm-sub">Banners appear in this order. Hidden and sold-out products are skipped.</p>
         <div className="campaign-add">
-          <SelectField value={add} onChange={choose} label="배너에 연결할 상품" disabled={list.length >= 12}>
-            <option value="">상품 선택</option>
+          <SelectField value={add} onChange={choose} label="Product to feature" disabled={list.length >= 12}>
+            <option value="">Select a product</option>
             {available.map((p) => <option key={p.id} value={p.id}>{p.artist} — {p.name}</option>)}
           </SelectField>
           <button className="adm-btn" disabled={!add || list.length >= 12} onClick={() => {
             const p = products.get(add)!
             update([...list, { productId: p.id, title: p.name.slice(0, 45), tag: '', enabled: true }], list.length)
             choose('')
-          }}><Plus size={16} />추가</button>
+          }}><Plus size={16} />Add</button>
         </div>
         <div ref={lineup} className="campaign-list">
           {list.map((b, i) => {
@@ -103,7 +103,7 @@ export function Banners({ catalog, controls, save }: {
             return <button key={b.productId} aria-pressed={i === index} onClick={() => select(i)}>
               <span>{String(i + 1).padStart(2, '0')}</span>
               <img alt="" src={bannerView(b, p).image} />
-              <span><b>{b.title || '제목 없음'}</b><small>{stateOf(b)} · {p.artist}</small></span>
+              <span><b>{b.title || 'Untitled'}</b><small>{stateOf(b)} · {p.artist}</small></span>
               {b.enabled ? <Eye size={17} /> : <EyeOff size={17} />}
             </button>
           })}
@@ -111,27 +111,27 @@ export function Banners({ catalog, controls, save }: {
       </section>
       {current && product ? <section className="campaign-editor">
         <div className="adm-section-title">
-          <h2>미리보기</h2>
+          <h2>Preview</h2>
           <div className="studio-switch">
-            <button aria-pressed={!mobile} onClick={() => preview(false)}><Monitor size={16} />PC</button>
-            <button aria-pressed={mobile} onClick={() => preview(true)}><Smartphone size={16} />모바일</button>
+            <button aria-pressed={!mobile} onClick={() => preview(false)}><Monitor size={16} />Desktop</button>
+            <button aria-pressed={mobile} onClick={() => preview(true)}><Smartphone size={16} />Mobile</button>
           </div>
         </div>
         <BannerPreview view={bannerView(current, product)} mobile={mobile} />
         <div className="campaign-actions">
-          <button onClick={() => move(index - 1)} disabled={!index} aria-label="위로 이동"><ArrowUp size={18} /></button>
-          <button onClick={() => move(index + 1)} disabled={index === list.length - 1} aria-label="아래로 이동"><ArrowDown size={18} /></button>
+          <button onClick={() => move(index - 1)} disabled={!index} aria-label="Move up"><ArrowUp size={18} /></button>
+          <button onClick={() => move(index + 1)} disabled={index === list.length - 1} aria-label="Move down"><ArrowDown size={18} /></button>
           <button onClick={() => edit({ enabled: !current.enabled })}>
-            {current.enabled ? <EyeOff size={17} /> : <Eye size={17} />}{current.enabled ? '숨기기' : '게시하기'}
+            {current.enabled ? <EyeOff size={17} /> : <Eye size={17} />}{current.enabled ? 'Hide' : 'Publish'}
           </button>
           <button className="adm-danger" onClick={() => {
-            if (window.confirm('배너를 삭제할까요? 연결된 상품은 유지됩니다.'))
+            if (window.confirm('Delete this banner? The linked product will stay in the catalog.'))
               update(list.filter((b) => b !== current), Math.max(0, index - 1))
-          }}><Trash2 size={16} />삭제</button>
+          }}><Trash2 size={16} />Delete</button>
         </div>
         <div className="adm-fields">
-          <label>연결 상품
-            <SelectField label="연결 상품 변경" value={product.id} onChange={(id) => {
+          <label>Linked product
+            <SelectField label="Change linked product" value={product.id} onChange={(id) => {
               const p = products.get(id)!
               edit({ productId: id, title: p.name.slice(0, 45), tag: '' })
               choose('')
@@ -139,27 +139,27 @@ export function Banners({ catalog, controls, save }: {
               {[product, ...available].map((p) => <option key={p.id} value={p.id}>{p.artist} — {p.name}</option>)}
             </SelectField>
           </label>
-          <label>배너 제목<input required maxLength={45} value={current.title} onChange={(e) => edit({ title: e.target.value })} /></label>
-          <label>보조 문구<input maxLength={35} placeholder="예시 · 4th Mini Album" value={current.tag} onChange={(e) => edit({ tag: e.target.value })} /></label>
+          <label>Banner title<input required maxLength={45} value={current.title} onChange={(e) => edit({ title: e.target.value })} /></label>
+          <label>Subtitle<input maxLength={35} placeholder="e.g. 4th Mini Album" value={current.tag} onChange={(e) => edit({ tag: e.target.value })} /></label>
         </div>
         <div className="campaign-images">
           {(['image', 'mobile'] as const).map((field) => {
-            const label = field === 'image' ? 'PC' : '모바일'
+            const label = field === 'image' ? 'Desktop' : 'Mobile'
             return <div key={field}>
               <label>
-                <ImagePlus size={18} /> {label} 이미지 {current[field] ? '교체' : '추가'}
+                <ImagePlus size={18} /> {current[field] ? 'Replace' : 'Add'} {label.toLowerCase()} image
                 <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => {
                   const file = e.target.files?.[0]
                   if (file) upload(field, file)
                   e.target.value = ''
                 }} />
               </label>
-              {current[field] && <button aria-label={label + ' 기본 이미지로 복원'} onClick={() => edit({ [field]: undefined })}><X size={16} /></button>}
+              {current[field] && <button aria-label={'Restore default ' + label.toLowerCase() + ' image'} onClick={() => edit({ [field]: undefined })}><X size={16} /></button>}
             </div>
           })}
         </div>
-        <p className="adm-sub">JPG, PNG, WebP · 각 5MB 이하. 이미지가 없으면 기본 배너 또는 상품 표지를 사용합니다.</p>
-      </section> : <Empty>상품을 선택해 메인 배너를 추가하세요.</Empty>}
+        <p className="adm-sub">JPG, PNG or WebP up to 5 MB each. Leave blank to use the default banner or product cover.</p>
+      </section> : <Empty>Select a product to add a banner.</Empty>}
     </fieldset>
   </div>
 }

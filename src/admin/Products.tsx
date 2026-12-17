@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Check, ImagePlus, X } from 'lucide-react'
 import { variantCover } from '../variantCover'
 import type { Category, Product } from '../types'
+import { categoryLabel } from './english'
 import { type Controls, request, SelectField, Spinner } from './ui'
 
 type Photo = { src: string; file?: File }
@@ -15,7 +16,7 @@ function PhotoInput({ photos, change }: { photos: Photo[]; change: (photos: Phot
   }, [])
   function add(files: File[]) {
     setError('')
-    if (photos.length + files.length > 6) return setError('이미지는 최대 6장까지 추가할 수 있습니다.')
+    if (photos.length + files.length > 6) return setError('Add up to 6 images.')
     if (
       files.some(
         (file) =>
@@ -24,7 +25,7 @@ function PhotoInput({ photos, change }: { photos: Photo[]; change: (photos: Phot
           file.size > 5 * 1024 * 1024,
       )
     ) {
-      return setError('5MB 이하의 JPG, PNG, WebP 파일만 추가할 수 있습니다.')
+      return setError('Choose JPG, PNG or WebP files up to 5 MB each.')
     }
     change([
       ...photos,
@@ -46,7 +47,7 @@ function PhotoInput({ photos, change }: { photos: Photo[]; change: (photos: Phot
   return (
     <section className="adm-panel">
       <h2>
-        상품 이미지 <span>{photos.length}/6</span>
+        Product images <span>{photos.length}/6</span>
       </h2>
       <div className="adm-photos">
         {photos.map((photo, index) => (
@@ -55,18 +56,18 @@ function PhotoInput({ photos, change }: { photos: Photo[]; change: (photos: Phot
               type="button"
               className="adm-cover"
               aria-pressed={index === 0}
-              aria-label={'이미지 ' + (index + 1) + ' 대표로 지정'}
+              aria-label={'Set image ' + (index + 1) + ' as cover'}
               onClick={() => {
                 if (index) change([photo, ...photos.filter((item) => item !== photo)])
               }}
             >
               <img src={photo.src} alt="" />
-              {index === 0 && <span>대표</span>}
+              {index === 0 && <span>Cover</span>}
             </button>
             <button
               type="button"
               className="adm-photo-delete"
-              aria-label={'이미지 ' + (index + 1) + ' 삭제'}
+              aria-label={'Remove image ' + (index + 1)}
               onClick={() => remove(photo)}
             >
               <X size={16} />
@@ -77,7 +78,7 @@ function PhotoInput({ photos, change }: { photos: Photo[]; change: (photos: Phot
       {photos.length < 6 && (
         <label className="adm-upload">
           <ImagePlus size={18} />
-          이미지 추가
+          image Add
           <input
             type="file"
             accept="image/png,image/jpeg,image/webp"
@@ -90,9 +91,9 @@ function PhotoInput({ photos, change }: { photos: Photo[]; change: (photos: Phot
         </label>
       )}
       <p className="adm-sub">
-        장당 5MB 이하의 JPG, PNG, WebP 파일
+        JPG, PNG or WebP up to 5 MB each.
         <br />
-        사진을 누르면 대표 이미지로 지정됩니다.
+        Select an image to make it the cover.
       </p>
       {error && (
         <p role="alert" className="adm-problem">
@@ -140,7 +141,7 @@ export function ProductEditor({
       images.push(path)
     }
     if (new Set(images).size !== images.length)
-      throw new Error('같은 사진이 여러 장 있습니다. 중복된 사진을 삭제해 주세요.')
+      throw new Error('Remove duplicate images before saving.')
     return images
   }
 
@@ -150,12 +151,12 @@ export function ProductEditor({
     const read = (name: string) => String(form.get(name) || '').trim()
     run(
       async () => {
-        if (!read('name') || !read('artist')) throw new Error('아티스트와 상품명을 입력해 주세요.')
+        if (!read('name') || !read('artist')) throw new Error('Enter the artist and product name.')
         if (options.length > 50 || options.some((option) => option.length > 100)) {
-          throw new Error('옵션은 각각 100자 이하로 최대 50개까지 등록할 수 있습니다.')
+          throw new Error('Enter up to 50 options of 100 characters each.')
         }
-        if (new Set(options).size !== options.length) throw new Error('같은 이름의 옵션이 있습니다.')
-        if (!photos.length) throw new Error('상품 이미지를 한 장 이상 추가해 주세요.')
+        if (new Set(options).size !== options.length) throw new Error('Each option needs a unique name.')
+        if (!photos.length) throw new Error('Add at least one product image.')
         const optionCoverIndexes: Record<string, number> = Object.create(null)
         for (const option of options) {
           const index = photos.findIndex((photo) => photo.src === covers.get(option))
@@ -181,7 +182,7 @@ export function ProductEditor({
         dirty(false)
         onSave(saved)
       },
-      product ? '상품을 저장했습니다.' : '상품을 등록했습니다.',
+      product ? 'Product saved.' : 'Product added.',
     )
   }
 
@@ -190,26 +191,26 @@ export function ProductEditor({
       <fieldset disabled={busy} className="adm-columns">
         <section className="adm-panel adm-fields">
           <label>
-            아티스트 / 브랜드
+            Artist or brand
             <input name="artist" maxLength={80} required defaultValue={product?.artist} />
           </label>
           <label>
-            상품명
+            Product name
             <input name="name" maxLength={150} required defaultValue={product?.name} />
           </label>
           <div className="adm-pair">
             <label>
-              카테고리
-              <SelectField label="카테고리" value={categoryId} onChange={setCategoryId}>
+              Category
+              <SelectField label="Category" value={categoryId} onChange={setCategoryId}>
                 {categories.map((category) => (
                   <option value={category.id} key={category.id}>
-                    {category.name}
+                    {categoryLabel(category.name)}
                   </option>
                 ))}
               </SelectField>
             </label>
             <label>
-              가격 (원)
+              Price (KRW)
               <input
                 name="price"
                 type="number"
@@ -222,22 +223,22 @@ export function ProductEditor({
             </label>
           </div>
           <label>
-            상품 설명
+            Description
             <textarea name="description" maxLength={4000} rows={6} defaultValue={product?.description} />
           </label>
           <label>
-            옵션 (선택)
+            Options (optional)
             <input
               name="options"
               value={optionText}
               onChange={(event) => setOptionText(event.target.value)}
-              placeholder="하늘 버전, 구름 버전"
+              placeholder="Sky version, Cloud version"
             />
-            <small>옵션이 여러 개라면 쉼표로 구분해 주세요.</small>
+            <small>Separate options with commas.</small>
           </label>
           {options.length > 0 && photos.length > 0 && (
             <div className="adm-option-covers">
-              <h3>옵션별 표지</h3>
+              <h3>Option covers</h3>
               {[...new Set(options)].slice(0, 50).map((option) => {
                 const selected = photos.find((photo) => photo.src === covers.get(option))
                 function assign(src?: string) {
@@ -248,10 +249,10 @@ export function ProductEditor({
                   <fieldset key={option}>
                     <legend>{option}</legend>
                     <div className="adm-cover-options">
-                      <button type="button" aria-pressed={!selected} onClick={() => assign()}>지정 안 함</button>
+                      <button type="button" aria-pressed={!selected} onClick={() => assign()}>Use default</button>
                       {photos.map((photo, index) => (
                         <button type="button" key={photo.src} aria-pressed={selected === photo}
-                          aria-label={option + ' 이미지 ' + (index + 1)} onClick={() => assign(photo.src)}>
+                          aria-label={option + ' image ' + (index + 1)} onClick={() => assign(photo.src)}>
                           <img src={photo.src} alt="" />
                         </button>
                       ))}
@@ -272,18 +273,18 @@ export function ProductEditor({
           />
           <div className="adm-panel">
             <div className="adm-fields stock-field">
-              <label>재고 수량
+              <label>Stock quantity
                 <input type="number" name="stock" min="0" max="999999999" step="1" inputMode="numeric"
-                  defaultValue={product?.stock} placeholder="수량 제한 없음" />
+                  defaultValue={product?.stock} placeholder="Unlimited" />
               </label>
-              <p className="adm-sub">모든 버전이 재고를 공유합니다. 주문 시 차감되고 취소 시 복원됩니다. 0개면 자동 품절됩니다.</p>
+              <p className="adm-sub">All versions share stock. Orders reduce it and cancellations restore it. Products sell out automatically at zero.</p>
             </div>
             <label className="adm-toggle">
-              스토어에 공개
+              Visible in store
               <input type="checkbox" role="switch" name="visible" defaultChecked={product?.visible ?? true} />
             </label>
             <label className="adm-toggle">
-              구매 가능
+              Available to buy
               <input
                 type="checkbox"
                 role="switch"
@@ -294,7 +295,7 @@ export function ProductEditor({
           </div>
           <button type="submit" className="adm-btn adm-large">
             {busy ? <Spinner /> : <Check size={18} />}
-            {product ? '상품 저장' : '상품 등록'}
+            {product ? 'Save product' : 'Add product'}
           </button>
         </div>
       </fieldset>

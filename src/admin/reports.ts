@@ -92,7 +92,7 @@ export function breakdown(orders: Order[], by: 'artist' | 'option' | 'category',
   for (const order of orders) {
     if (order.status !== 'completed') continue
     for (const item of order.items) {
-      const name = by === 'artist' ? item.artist : by === 'category' ? categories.get(item.productId) ?? '삭제 상품' :
+      const name = by === 'artist' ? item.artist : by === 'category' ? categories.get(item.productId) ?? 'Deleted products' :
         [item.name, item.option].filter(Boolean).join(' · ')
       const key = by === 'option' ? JSON.stringify([item.productId, item.option]) : name
       const row = values.get(key) ?? { name, amount: 0, count: 0 }

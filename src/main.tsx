@@ -23,9 +23,11 @@ function App() {
   const [failed, fail] = useState(false)
   useEffect(() => {
     if (admin) {
-      document.title = '관리자 | ONBEAT'
+      const language = document.documentElement.lang
+      document.documentElement.lang = 'en'
+      document.title = 'Admin | ONBEAT'
       setCatalog(undefined)
-      return
+      return () => { document.documentElement.lang = language }
     }
     let alive = true
     let seq = 0
@@ -57,7 +59,7 @@ function App() {
   }, [admin])
   if (admin)
     return (
-      <Suspense fallback={<Loading />}>
+      <Suspense fallback={<div role="status" className="loading" lang="en">Loading…</div>}>
         <Admin />
       </Suspense>
     )

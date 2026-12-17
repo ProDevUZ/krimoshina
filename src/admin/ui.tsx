@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react'
 import { ChevronDown, LoaderCircle, Search, X } from 'lucide-react'
+import { adminError } from './english'
 
 export class ApiError extends Error {
   status: number
@@ -30,10 +31,10 @@ export async function request<T>(
   })
   const payload = await response.json().catch(() => null)
   if (!response.ok) {
-    throw new ApiError(response.status, payload?.error || '요청에 실패했습니다. 다시 시도해 주세요.')
+    throw new ApiError(response.status, adminError(response.status, payload?.error))
   }
   if (payload === null && response.status !== 204) {
-    throw new Error('서버 응답을 확인할 수 없습니다.')
+    throw new Error('The server returned an invalid response.')
   }
   return payload as T
 }
@@ -41,11 +42,11 @@ export async function request<T>(
 export function message(error: unknown) {
   return error instanceof Error && !(error instanceof TypeError)
     ? error.message
-    : '서버에 연결하지 못했습니다. 네트워크 연결을 확인해 주세요.'
+    : 'Could not reach the server. Check your connection.'
 }
 
 export function money(price: number) {
-  return price.toLocaleString('ko-KR') + '원'
+  return '₩' + price.toLocaleString('en-US')
 }
 
 export function normalized(text: string) {
@@ -94,7 +95,7 @@ export function SearchField({
         onChange={(event) => onChange(event.target.value)}
       />
       {value && (
-        <button type="button" onClick={() => onChange('')} aria-label="검색어 지우기">
+        <button type="button" onClick={() => onChange('')} aria-label="Clear search">
           <X size={17} />
         </button>
       )}
@@ -146,12 +147,12 @@ export function Pagination({ page, total, onPage }: {
     window.scrollTo(0, 0)
   }
   return (
-    <nav aria-label="페이지" className="adm-pages">
-      <button disabled={page === 1} onClick={() => go(page - 1)}>이전</button>
+    <nav aria-label="Pagination" className="adm-pages">
+      <button disabled={page === 1} onClick={() => go(page - 1)}>Prev</button>
       {Array.from({ length: Math.min(total, 5) }, (_, i) => start + i).map((n) => (
         <button key={n} aria-current={page === n ? 'page' : undefined} onClick={() => go(n)}>{n}</button>
       ))}
-      <button disabled={page === total} onClick={() => go(page + 1)}>다음</button>
+      <button disabled={page === total} onClick={() => go(page + 1)}>Next</button>
     </nav>
   )
 }

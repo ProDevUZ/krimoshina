@@ -39,14 +39,14 @@ import './workspace.css'
 import './studio.css'
 
 const sections = [
-  { id: 'dashboard', label: '대시보드', short: '홈', icon: LayoutDashboard },
-  { id: 'orders', label: '주문 관리', short: '주문', icon: ListOrdered },
-  { id: 'products', label: '상품 관리', short: '상품', icon: Disc3 },
-  { id: 'categories', label: '카테고리', short: '분류', icon: Tags },
-  { id: 'banners', label: '배너 관리', short: '배너', icon: GalleryHorizontal },
-  { id: 'customers', label: '고객 내역', short: '고객', icon: Users },
-  { id: 'reports', label: '판매 분석', short: '분석', icon: ChartColumn },
-  { id: 'display', label: '스토어 설정', short: '설정', icon: SlidersHorizontal },
+  { id: 'dashboard', label: 'Dashboard', short: 'Home', icon: LayoutDashboard },
+  { id: 'orders', label: 'Orders', short: 'Orders', icon: ListOrdered },
+  { id: 'products', label: 'Products', short: 'Products', icon: Disc3 },
+  { id: 'categories', label: 'Categories', short: 'Categories', icon: Tags },
+  { id: 'banners', label: 'Banners', short: 'Banners', icon: GalleryHorizontal },
+  { id: 'customers', label: 'Customers', short: 'Customers', icon: Users },
+  { id: 'reports', label: 'Analytics', short: 'Analytics', icon: ChartColumn },
+  { id: 'display', label: 'Store settings', short: 'Settings', icon: SlidersHorizontal },
 ] as const
 
 type Data = { catalog: Catalog; orders: Order[] }
@@ -69,7 +69,7 @@ function Brand() {
 function Login({ onSuccess, expired }: { onSuccess: (data: Data) => void; expired: boolean }) {
   const [busy, setBusy] = useState(false)
   const [visible, setVisible] = useState(false)
-  const [error, setError] = useState(expired ? '로그인 시간이 만료되었습니다. 다시 로그인해 주세요.' : '')
+  const [error, setError] = useState(expired ? 'Your session expired. Sign in again.' : '')
   return (
     <main className="adm-login">
       <div className="adm-sleeve" aria-hidden="true">
@@ -98,19 +98,19 @@ function Login({ onSuccess, expired }: { onSuccess: (data: Data) => void; expire
         }}
       >
         <Brand />
-        <h1>관리자 로그인</h1>
+        <h1>Admin sign in</h1>
         {error && (
           <p className="adm-problem" role="alert">
             {error}
           </p>
         )}
         <label>
-          아이디
+          Username
           <input name="username" autoComplete="username" required />
         </label>
         <div className="adm-password">
           <label>
-            비밀번호
+            Password
             <input
               type={visible ? 'text' : 'password'}
               name="password"
@@ -121,17 +121,17 @@ function Login({ onSuccess, expired }: { onSuccess: (data: Data) => void; expire
           <button
             type="button"
             onClick={() => setVisible(!visible)}
-            aria-label={visible ? '비밀번호 숨기기' : '비밀번호 표시'}
+            aria-label={visible ? 'Hide password' : 'Show password'}
           >
             {visible ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
         </div>
         <button className="adm-btn adm-large" disabled={busy}>
-          {busy ? <Spinner /> : <LockKeyhole size={17} />} 로그인
+          {busy ? <Spinner /> : <LockKeyhole size={17} />} Sign in
         </button>
         <a className="adm-back" href={storefront}>
           <Store size={16} />
-          스토어로 돌아가기
+          Back to store
         </a>
       </form>
     </main>
@@ -143,12 +143,21 @@ function Workspace({ initial, leave }: { initial: Data; leave: (expired: boolean
   const [notice, setNotice] = useState<Notice | null>(null)
   const [busy, setBusy] = useState(false)
   const [dirty, setDirty] = useState(false)
-  const [orderFilters, setOrderFilters] = useState<Filters>({ status: 'all', text: '' })
+  const [listFilters, setListFilters] = useState<Filters>({ status: 'all', text: '' })
+  const [dayFilters, setDayFilters] = useState<Record<string, Filters>>({})
   const [productFilters, setProductFilters] = useState(allProducts)
-  const { page, mayLeave, navigate, afterSave } = useAdminRoute(busy, dirty, () => {
+  const { page, daily, openDay, fromList, mayLeave, navigate, afterSave } = useAdminRoute(busy, dirty, () => {
     setDirty(false)
     setNotice(null)
   })
+  // Keep searches in memory and separate a day's orders from the main order list.
+  const orderFilters: Filters = daily
+    ? dayFilters[daily.key] ?? { status: 'all', text: '', from: daily.date, until: daily.date }
+    : listFilters
+  function filterOrders(filters: Filters) {
+    if (daily) setDayFilters((values) => ({ ...values, [daily.key]: filters }))
+    else setListFilters(filters)
+  }
   const activeOrder = page.tab === 'orders' ? orders.find((row) => row.id === page.slug) : undefined
   const product = page.tab === 'products' ? catalog.products.find((row) => row.id === page.slug) : undefined
 
@@ -157,10 +166,6 @@ function Workspace({ initial, leave }: { initial: Data; leave: (expired: boolean
     const id = window.setTimeout(() => setNotice(null), 3600)
     return () => window.clearTimeout(id)
   }, [notice])
-
-  useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [page])
 
   // Keep live order totals fresh without replacing an editor or an in-flight save.
   useEffect(() => {
@@ -176,7 +181,7 @@ function Workspace({ initial, leave }: { initial: Data; leave: (expired: boolean
       } catch (error) {
         if (controller.signal.aborted) return
         if (error instanceof ApiError && error.status === 401) leave(true)
-        else setNotice({ kind: 'alert', text: '자동 새로고침에 실패했습니다. 다시 시도해 주세요.' })
+        else setNotice({ kind: 'alert', text: 'Auto-refresh failed. Try refreshing manually.' })
       } finally {
         loading = false
       }
@@ -215,22 +220,18 @@ function Workspace({ initial, leave }: { initial: Data; leave: (expired: boolean
       setData({ catalog: next, orders })
       setDirty(false)
       done?.()
-    }, '변경 사항을 저장했습니다.')
-  }
-  const seeDay = (date: string) => {
-    setOrderFilters({ status: 'all', text: '', from: date, until: date })
-    navigate({ tab: 'orders' })
+    }, 'Changes saved.')
   }
   const openOrder = (slug: string) => navigate({ tab: 'orders', slug })
   const openProduct = (slug: string) => navigate({ tab: 'products', slug })
   const refresh = (
-    <button className="adm-btn adm-outline" aria-label="새로고침" title="새로고침" disabled={busy}
-      onClick={() => controls.run(async () => setData(await loadData()), '새로고침했습니다.')}>
+    <button className="adm-btn adm-outline" aria-label="Refresh" title="Refresh" disabled={busy}
+      onClick={() => controls.run(async () => setData(await loadData()), 'Data refreshed.')}>
       {busy ? <Spinner /> : <RefreshCw size={16} />}
     </button>
   )
   const add = <button className="adm-btn" disabled={busy} onClick={() => openProduct('new')}>
-    <Plus size={17} />상품 등록
+    <Plus size={17} />Add product
   </button>
   const pending = orders.filter((order) => order.status === 'new').length
   return (
@@ -238,7 +239,7 @@ function Workspace({ initial, leave }: { initial: Data; leave: (expired: boolean
       <header className="adm-head">
         <div className="adm-wrap">
           <Brand />
-          <nav aria-label="관리자 메뉴">
+          <nav aria-label="Admin navigation">
             {sections.map(({ id, label, short, icon: Icon }) => (
               <button
                 key={id}
@@ -246,7 +247,8 @@ function Workspace({ initial, leave }: { initial: Data; leave: (expired: boolean
                 disabled={busy}
                 aria-current={page.tab === id ? 'page' : undefined}
                 onClick={() => {
-                  if (page.tab !== id || page.slug) navigate({ tab: id })
+                  if (daily?.source === id && !page.slug) history.back()
+                  else if (page.tab !== id || page.slug) navigate({ tab: id })
                 }}
               >
                 <Icon size={18} aria-hidden="true" />
@@ -260,14 +262,14 @@ function Workspace({ initial, leave }: { initial: Data; leave: (expired: boolean
               href={storefront}
               target={storefront === '/' ? '_blank' : undefined}
               rel="noopener"
-              aria-label="스토어 보기"
+              aria-label="View store"
             >
               <Store size={18} />
-              스토어 보기
+              View store
             </a>
             <button
-              aria-label="로그아웃"
-              title="로그아웃"
+              aria-label="Sign out"
+              title="Sign out"
               disabled={busy}
               onClick={() => {
                 if (mayLeave())
@@ -278,7 +280,7 @@ function Workspace({ initial, leave }: { initial: Data; leave: (expired: boolean
               }}
             >
               <LogOut size={18} />
-              <span>로그아웃</span>
+              <span>Sign out</span>
             </button>
           </div>
         </div>
@@ -286,32 +288,32 @@ function Workspace({ initial, leave }: { initial: Data; leave: (expired: boolean
       <main className="adm-wrap adm-content">
         {page.tab === 'dashboard' && (
           <>
-            <Heading title="운영 현황">
+            <Heading title="Dashboard">
               <div className="adm-tools">
-                <time>{new Date().toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'full' })}</time>
+                <time>{new Date().toLocaleDateString('en-US', { timeZone: 'Asia/Seoul', dateStyle: 'full' })}</time>
                 {refresh}{add}
               </div>
             </Heading>
-            <Dashboard banners={() => navigate({ tab: 'banners' })} seeDay={seeDay} catalog={catalog} orders={orders} open={openOrder} edit={openProduct}
+            <Dashboard banners={() => navigate({ tab: 'banners' })} seeDay={openDay} catalog={catalog} orders={orders} open={openOrder} edit={openProduct}
               display={() => navigate({ tab: 'display' })} reports={() => navigate({ tab: 'reports' })}
               seeProducts={(patch) => {
                 setProductFilters({ ...allProducts, ...patch })
                 navigate({ tab: 'products' })
               }}
               seeOrders={(onlyNew) => {
-                setOrderFilters({ text: '', status: onlyNew ? 'new' : 'all' })
+                setListFilters({ text: '', status: onlyNew ? 'new' : 'all' })
                 navigate({ tab: 'orders' })
               }}
             />
           </>
         )}
         {page.tab === 'customers' && <>
-          <Heading title="고객 내역">{refresh}</Heading>
+          <Heading title="Customers">{refresh}</Heading>
           <Customers orders={orders} open={openOrder} />
         </>}
         {page.tab === 'reports' && <>
-          <Heading title="판매 분석">{refresh}</Heading>
-          <Reports orders={orders} catalog={catalog} seeDay={seeDay} />
+          <Heading title="Analytics">{refresh}</Heading>
+          <Reports orders={orders} catalog={catalog} seeDay={openDay} />
         </>}
         {page.tab === 'banners' && <Banners catalog={catalog} controls={controls}
           save={(banners) => update({ action: 'banners', banners })} />}
@@ -322,18 +324,18 @@ function Workspace({ initial, leave }: { initial: Data; leave: (expired: boolean
         />}
         {page.tab === 'missing' && (
           <Empty>
-            페이지를 찾을 수 없습니다.
+            Page not found.
             <button className="adm-link" onClick={() => navigate({ tab: 'orders' })}>
-              주문 목록
+              Order list
             </button>
           </Empty>
         )}
         {page.tab === 'orders' &&
           (page.slug ? (
             <>
-              <button className="adm-back" onClick={() => navigate({ tab: 'orders' })}>
+              <button className="adm-back" onClick={() => fromList ? history.back() : navigate({ tab: 'orders' })}>
                 <ChevronLeft size={16} />
-                {orderFilters.history ? '변경 이력' : '주문 목록'}
+                {orderFilters.history ? 'Order history' : 'Order list'}
               </button>
               {activeOrder ? (
                 <OrderDetail
@@ -348,26 +350,29 @@ function Workspace({ initial, leave }: { initial: Data; leave: (expired: boolean
                   }}
                 />
               ) : (
-                <Empty>주문을 찾을 수 없습니다.</Empty>
+                <Empty>Order not found.</Empty>
               )}
             </>
           ) : (
             <>
-              <Heading title="주문 관리">
+              {daily && <button className="adm-back" onClick={() => history.back()}>
+                <ChevronLeft size={16} />Back to {daily.source === 'reports' ? 'Analytics' : 'Dashboard'}
+              </button>}
+              <Heading title="Orders">
                 <button
                   className="adm-btn adm-outline"
                   disabled={busy}
                   onClick={() =>
-                    controls.run(async () => setData(await loadData()), '주문 목록을 새로고침했습니다.')
+                    controls.run(async () => setData(await loadData()), 'Orders refreshed.')
                   }
                 >
-                  {busy ? <Spinner /> : <RefreshCw size={16} />}새로고침
+                  {busy ? <Spinner /> : <RefreshCw size={16} />}Refresh
                 </button>
               </Heading>
               <Orders
                 orders={orders}
                 filters={orderFilters}
-                onFilter={setOrderFilters}
+                onFilter={filterOrders}
                 onOpen={openOrder}
               />
             </>
@@ -377,18 +382,18 @@ function Workspace({ initial, leave }: { initial: Data; leave: (expired: boolean
             <>
               <button className="adm-back" onClick={() => navigate({ tab: 'products' })}>
                 <ChevronLeft size={16} />
-                상품 목록
+                Product list
               </button>
               {product || page.slug === 'new' ? (
                 <>
-                  <Heading title={product ? '상품 수정' : '상품 등록'}>
+                  <Heading title={product ? 'Edit product' : 'Add product'}>
                     {product && <div className="adm-tools">
                       {product.visible && <a className="adm-more" target="_blank" rel="noopener"
-                        href={url(productUrl(product.id))}><ExternalLink size={15} />상품 보기</a>}
+                        href={url(productUrl(product.id))}><ExternalLink size={15} />View product</a>}
                       <button className="adm-danger" disabled={busy} onClick={() => {
-                        if (window.confirm('‘' + product.name + '’ 상품을 영구 삭제할까요? 기존 주문 내역은 유지됩니다.'))
+                        if (window.confirm('Permanently delete “' + product.name + '”? Existing orders will stay in your records.'))
                           update({ action: 'remove', ids: [product.id] }, () => afterSave({ tab: 'products' }))
-                      }}><Trash2 size={16} />상품 삭제</button>
+                      }}><Trash2 size={16} />Delete product</button>
                     </div>}
                   </Heading>
                   <ProductEditor
@@ -407,19 +412,19 @@ function Workspace({ initial, leave }: { initial: Data; leave: (expired: boolean
                   />
                 </>
               ) : (
-                <Empty>상품을 찾을 수 없습니다.</Empty>
+                <Empty>Product not found.</Empty>
               )}
             </>
           ) : (
             <>
-              <Heading title="상품 관리">{add}</Heading>
+              <Heading title="Products">{add}</Heading>
               <ProductList catalog={catalog} filters={productFilters} onFilter={setProductFilters}
                 onOpen={openProduct} update={update} busy={busy} />
             </>
           ))}
         {page.tab === 'categories' && (
           <>
-            <Heading title="카테고리" />
+            <Heading title="Categories" />
             <Categories
               key={catalog.categories.length}
               browse={(category) => {
@@ -429,7 +434,7 @@ function Workspace({ initial, leave }: { initial: Data; leave: (expired: boolean
               list={catalog.categories}
               products={catalog.products}
               remove={(category) => {
-                if (window.confirm('‘' + category.name + '’ 카테고리를 삭제할까요?'))
+                if (window.confirm('Delete the category “' + category.name + '”?'))
                   update({ action: 'removeCategory', id: category.id }, () => setProductFilters(allProducts))
               }}
               controls={controls}
@@ -442,7 +447,7 @@ function Workspace({ initial, leave }: { initial: Data; leave: (expired: boolean
         <div className="adm-toast" role={notice.kind}>
           {notice.kind === 'status' && <Check size={18} />}
           {notice.text}
-          <button onClick={() => setNotice(null)} aria-label="닫기">
+          <button onClick={() => setNotice(null)} aria-label="Dismiss">
             <X size={18} />
           </button>
         </div>
@@ -465,8 +470,6 @@ export default function Admin() {
       setAttempt((value) => value + 1)
     }
     window.addEventListener('pageshow', revalidate)
-    const previous = document.title
-    document.title = '관리자 · ONBEAT'
     const controller = new AbortController()
     loadData(controller.signal)
       .then(setSession)
@@ -477,13 +480,12 @@ export default function Admin() {
       })
     return () => {
       window.removeEventListener('pageshow', revalidate)
-      document.title = previous
       controller.abort()
     }
   }, [attempt])
 
   return (
-    <div className="adm" lang="ko">
+    <div className="adm" lang="en">
       {session === undefined ? (
         <main className="adm-loading">
           {error ? (
@@ -496,13 +498,13 @@ export default function Admin() {
                   setAttempt(attempt + 1)
                 }}
               >
-                다시 시도
+                Try again
               </button>
-              <a href={storefront}>스토어 보기</a>
+              <a href={storefront}>View store</a>
             </>
           ) : (
             <div role="status">
-              <Spinner /> 불러오는 중
+              <Spinner /> Loading…
             </div>
           )}
         </main>

@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
+import { useLocation } from '../nav'
 
 export type Page = {
   tab: 'dashboard' | 'orders' | 'products' | 'categories' | 'customers' | 'reports' | 'display' | 'banners' | 'missing'
@@ -7,8 +8,7 @@ export type Page = {
 const offline = location.protocol === 'file:' || document.documentElement.dataset.demo === 'true'
 export const storefront = offline ? '#/' : '/'
 
-function readPage(): Page {
-  const path = offline ? location.hash.slice(1).split('?')[0] : location.pathname
+function readPage(path: string): Page {
   const [, section, tab, slug, extra] = path.replace(/\/+$/, '').split('/')
   if (section === 'login' || (section === 'admin' && !tab)) return { tab: 'dashboard' }
   if (section === 'admin' && !slug && !extra &&
@@ -36,25 +36,31 @@ function snapshot() {
 }
 
 export function useAdminRoute(busy: boolean, dirty: boolean, clearDraft: () => void) {
-  const [page, setPage] = useState(readPage)
+  // Use the same location subscription as the storefront, including Back/Forward.
+  const { pathname } = useLocation()
+  const page = useMemo(() => readPage(pathname), [pathname])
   const current = useRef(snapshot())
   const reverting = useRef(false)
 
   function mayLeave() {
     return (
-      !busy && (!dirty || window.confirm('저장하지 않은 변경 사항이 있습니다. 변경 사항을 버리시겠습니까?'))
+      !busy && (!dirty || window.confirm('Discard your unsaved changes?'))
     )
   }
 
-  function commit(next: Page, replace: boolean) {
+  function commit(next: Page, replace: boolean, day?: string) {
     const position = (history.state?.adminPosition ?? 0) + (replace ? 0 : 1)
-    const data = { ...history.state, adminPosition: position }
+    const fromList = page.tab === 'orders' && !page.slug && next.tab === 'orders' && !!next.slug
+    const daily = day
+      ? { date: day, source: page.tab, key: crypto.randomUUID() }
+      : fromList ? history.state?.daily : undefined
+    const data = { adminPosition: position, daily, fromList }
     if (replace) history.replaceState(data, '', pageURL(next))
     else history.pushState(data, '', pageURL(next))
     current.current = snapshot()
     clearDraft()
-    setPage(next)
     window.dispatchEvent(new Event('onbeat:navigate'))
+    window.scrollTo(0, 0)
   }
 
   useLayoutEffect(() => {
@@ -84,7 +90,6 @@ export function useAdminRoute(busy: boolean, dirty: boolean, clearDraft: () => v
       }
       current.current = snapshot()
       clearDraft()
-      setPage(readPage())
     }
     function warn(event: BeforeUnloadEvent) {
       event.preventDefault()
@@ -104,7 +109,12 @@ export function useAdminRoute(busy: boolean, dirty: boolean, clearDraft: () => v
 
   return {
     page,
+    daily: history.state?.daily as { date: string; source: 'reports' | 'dashboard'; key: string } | undefined,
+    fromList: !!history.state?.fromList,
     mayLeave,
+    openDay(day: string) {
+      if (mayLeave()) commit({ tab: 'orders' }, false, day)
+    },
     navigate(next: Page) {
       if (mayLeave()) commit(next, false)
     },

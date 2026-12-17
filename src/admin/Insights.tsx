@@ -8,7 +8,7 @@ import { selling as inStock } from '../inventory'
 import { activeBanners, shelf } from '../display'
 import { Status } from './Orders'
 import { customerHistory, koreaDay, recentDays, salesPeriod, totals } from './reports'
-import { Empty, money, normalized, Pagination, SearchField, SelectField } from './ui'
+import { Empty, MetricValue, money, normalized, Pagination, SearchField } from './ui'
 
 type HistoryProps = { orders: Order[]; open: (id: string) => void }
 
@@ -57,7 +57,7 @@ export function Dashboard({ catalog, orders, open, seeProducts, seeOrders, edit,
     <>
       <div className="adm-metrics">
         {stats.map((s) => <button key={s.label} onClick={s.action}>
-          <span>{s.label} <ArrowUpRight size={15} /></span><strong>{s.value}</strong>
+          <span>{s.label} <ArrowUpRight size={15} /></span><MetricValue value={s.value} />
         </button>)}
       </div>
       <div className="studio-split home-feature">
@@ -154,7 +154,7 @@ export function Customers({ orders, open }: HistoryProps) {
       {groups.slice((current - 1) * 15, current * 15).map((history) => (
         <details key={history[0].id}>
           <summary>
-            <b>{history[0].name}<small>{history[0].phone}</small></b>
+            <span className="adm-customer"><b>{history[0].name}</b><small>{history[0].phone}</small></span>
             <span>{history.length} {history.length === 1 ? 'order' : 'orders'}</span><b>{money(totals(history).sum)}</b>
             <ChevronRight size={16} />
           </summary>

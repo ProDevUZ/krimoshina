@@ -3,7 +3,7 @@ import { BarChart3, Download } from 'lucide-react'
 import type { Catalog, Order } from '../types'
 import { categoryLabel } from './english'
 import { breakdown, downloadCsv, recentDays, salesPeriod } from './reports'
-import { Empty, money, Pagination, SelectField } from './ui'
+import { Empty, MetricValue, money, Pagination, SelectField } from './ui'
 
 type Period = NonNullable<ReturnType<typeof salesPeriod>>
 const compactWon = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 })
@@ -150,7 +150,7 @@ export function Reports({ orders, catalog, seeDay }: {
     {!report ? <div className="adm-problem" role="alert">Choose a valid date range of up to 366 days.</div> : <>
       <div className="adm-metrics report-metrics">
         {metrics.map(([key, label]) => <div key={key}>{label}
-          <strong>{key === 'sum' || key === 'average' ? money(report.current[key]) : report.current[key].toLocaleString('en-US')}</strong>
+          <MetricValue value={key === 'sum' || key === 'average' ? money(report.current[key]) : report.current[key].toLocaleString('en-US')} />
           <small>{change(report.current[key], report.previous[key])}</small>
         </div>)}
       </div>

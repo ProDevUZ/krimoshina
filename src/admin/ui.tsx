@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react'
+import { type CSSProperties, type ReactNode } from 'react'
 import { ChevronDown, LoaderCircle, Search, X } from 'lucide-react'
 import { adminError } from './english'
 
@@ -47,6 +47,16 @@ export function message(error: unknown) {
 
 export function money(price: number) {
   return '₩' + price.toLocaleString('en-US')
+}
+
+export function MetricValue({ value }: { value: string | number }) {
+  const length = String(value).length
+  return (
+    <strong className={length > 13 ? 'adm-wide-value' : undefined}
+      style={{ '--metric-chars': length } as CSSProperties}>
+      {value}
+    </strong>
+  )
 }
 
 export function normalized(text: string) {

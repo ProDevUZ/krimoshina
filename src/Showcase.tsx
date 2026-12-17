@@ -122,15 +122,14 @@ export function Showcase() {
         />
       </picture>
       <div className="stage wrap">
-        <div key={current.art} className="artwork" aria-live="polite">
+        <div key={'art-' + current.id} className="artwork" aria-live="polite">
           <div className="artist-line">
             <b>{current.artist}</b>
-            <i />
-            {current.tag}
+            {current.tag && <><i />{current.tag}</>}
           </div>
           <h1 aria-label={current.name}>{current.art === 'rush' ? <PinkRush /> : current.name}</h1>
           <Link to={productUrl(current.id)} className="release-btn">
-            <ShoppingBag size={18} strokeWidth={2} /> 앨범 보러가기
+            <ShoppingBag size={18} strokeWidth={2} /> {current.art === 'custom' ? '상품 보러가기' : '앨범 보러가기'}
           </Link>
         </div>
         {list.length > 1 && (
@@ -138,7 +137,7 @@ export function Showcase() {
             <button aria-label="이전 배너" onClick={() => change(-1)}>
               <ChevronLeft size={18} />
             </button>
-            <span>0{pos + 1}</span>
+            <span>{String(pos + 1).padStart(2, '0')}</span>
             <div className="segments">
               {list.map((r, i) => (
                 <button
@@ -149,13 +148,13 @@ export function Showcase() {
                 />
               ))}
             </div>
-            <span>0{list.length}</span>
+            <span>{String(list.length).padStart(2, '0')}</span>
             <button aria-label="다음 배너" onClick={() => change(1)}>
               <ChevronRight size={18} />
             </button>
           </div>
         )}
-        <Player key={current.id} id={current.id} title={current.name} cover={current.cover} />
+        {current.art !== 'custom' && <Player key={current.id} id={current.id} title={current.name} cover={current.cover} />}
       </div>
     </section>
   )

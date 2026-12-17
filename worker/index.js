@@ -1,10 +1,9 @@
 import { HttpError, check } from '../server/errors.mjs'
 import { publicCatalog } from '../src/display.ts'
-import { orderMetadata } from '../src/management.ts'
 import { authorize as authorizeSites } from './auth.js'
 import { json, read, resource } from './http.js'
 import { image, upload } from './images.js'
-import { createOrder, edit, load, unpack } from './store.js'
+import { createOrder, edit, load, unpack, updateOrder } from './store.js'
 
 async function admin(req, env, path, seed, assets, authorize) {
   const session = await authorize(req, env, path)
@@ -22,15 +21,7 @@ async function admin(req, env, path, seed, assets, authorize) {
     return json({ orders: rows.results.map(unpack) })
   }
   if (/^orders\/OB-[A-F0-9]{12}$/.test(route) && method === 'PATCH') {
-    const body = await read(req)
-    const { status } = body
-    check(['new', 'confirmed', 'completed', 'cancelled'].includes(status), '주문 처리 상태를 확인해 주세요.')
-    const row = await db
-      .prepare('UPDATE orders SET status=?,snapshot=json_patch(snapshot,?) WHERE ref=? RETURNING ref,created,status,snapshot')
-      .bind(status, JSON.stringify(orderMetadata(body)), route.split('/')[1])
-      .first()
-    check(row, '주문을 찾을 수 없습니다.', 404)
-    return json(unpack(row))
+    return json(await updateOrder(db, seed, route.split('/')[1], await read(req)))
   }
   if (route === 'images' && method === 'POST') return upload(req, env.BUCKET)
   if (route === 'categories' && ['POST', 'PUT'].includes(method)) {

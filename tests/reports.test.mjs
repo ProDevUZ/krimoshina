@@ -22,3 +22,23 @@ test('New Drops honors the pinned order and fills gaps with remaining visible it
   const products = ['a', 'b', 'c', 'd'].map((id) => ({ id, visible: id !== 'b' }))
   assert.deepEqual(shelf(products, ['d', 'b', 'a']).map((p) => p.id), ['d', 'a', 'c'])
 })
+
+test('KST periods compare equal intervals and separate cancelled orders from revenue and repeat buyers', async () => {
+  const { salesPeriod, breakdown } = await import('../src/admin/reports.ts')
+  const line = { productId: '1', price: 25, quantity: 2, artist: 'LUNÉA', name: 'LP', option: 'Blue' }
+  const first = { createdAt: '2026-12-31T15:00:00Z', total: 50, status: 'completed', phone: '010-0000-0000', items: [line] }
+  const all = [first, { ...first, createdAt: '2026-12-31T14:59:59Z' }, { ...first, createdAt: '2027-01-02T00:00Z' },
+    { ...first, status: 'cancelled' }, { ...first, status: 'confirmed' }]
+  const report = salesPeriod(all, '2027-01-01', '2027-01-02')
+  assert.equal(report.current.sum, 100)
+  assert.equal(report.current.received, 4)
+  assert.equal(report.current.average, 50)
+  assert.equal(report.current.units, 4)
+  assert.equal(report.current.repeat, 1)
+  assert.equal(report.current.cancelled, 1)
+  assert.equal(report.previous.sum, 50)
+  assert.deepEqual(report.rows.map((r) => r.received), [3, 1])
+  assert.deepEqual(breakdown(report.period, 'option', new Map()), [{ name: 'LP · Blue', amount: 100, count: 4 }])
+  assert.equal(salesPeriod([], '2027-01-01', '2026-12-31'), null)
+  assert.equal(salesPeriod([], '2025-01-01', '2027-01-01'), null)
+})

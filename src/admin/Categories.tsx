@@ -8,11 +8,13 @@ export function Categories({
   products,
   remove,
   onUpdate,
+  browse,
   controls,
 }: {
   list: Category[]
   products: Product[]
   remove: (category: Category) => void
+  browse: (id: string) => void
   onUpdate: (categories: Category[]) => void
   controls: Controls
 }) {
@@ -114,7 +116,8 @@ export function Categories({
               }
             />
             {counts.get(item.id) || rows.length === 1
-              ? <small className="adm-count">{counts.get(item.id)}개</small>
+              ? <button type="button" className="adm-count adm-more" disabled={busy} aria-label={item.name + ' 상품 보기'}
+                onClick={() => browse(item.id)}>{counts.get(item.id)}개</button>
               : <button className="adm-danger" type="button" aria-label={item.name + ' 삭제'}
                   disabled={busy || changed(rows) || !!name} onClick={() => remove(item)}><Trash2 size={16} /></button>}
           </div>

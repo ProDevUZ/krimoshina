@@ -1589,3 +1589,34 @@
   font-weight: 620;
   text-align: center;
 }
+
+/* Operator-defined promotions retain a readable title across arbitrary cover art. */
+.showcase.custom { --sky: #211a35; background: var(--sky); }
+.showcase.custom .cover-photo { object-position: center; width: 100%; height: 100%; inset: 0; }
+.showcase.custom::before {
+  opacity: 1;
+  background: linear-gradient(90deg, #140d24dc, #140d2495 39%, #140d2400 84%);
+}
+.custom .artwork { max-width: 53%; }
+.showcase.custom .artwork h1 {
+  font: 850 clamp(30px, 4vw, 72px)/1.07 Inter, Pretendard, sans-serif;
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  white-space: normal;
+}
+.custom .artist-line { white-space: nowrap; overflow: hidden; }
+.custom .artist-line b { text-overflow: ellipsis; overflow: hidden; }
+@media (max-width: 700px) {
+  .showcase.custom .artwork { width: 86%; max-width: 86%; top: auto; bottom: 66px; }
+  .showcase.custom::before { background: linear-gradient(0deg, #140d24ed, #140d2488 52%, transparent); }
+  .showcase.custom .artwork h1 { font-size: clamp(26px, 7.6vw, 40px); }
+}
+.showcase.custom::before { display: block; }
+.showcase.custom .cover-photo { mask-image: none; }
+@media (max-width: 700px) {
+  .showcase .pager .segments { max-width: 22vw; }
+}

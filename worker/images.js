@@ -1,3 +1,4 @@
+import { publicImage } from '../src/display.ts'
 import { check } from '../server/errors.mjs'
 import { bytes, json, mime, reply } from './http.js'
 import { load, uploadedPath } from './store.js'
@@ -44,7 +45,7 @@ export async function image(req, env, path, seed, authorize) {
   check(match, '이미지를 찾을 수 없습니다.', 404)
   // Draft images and unpublished products are readable only by authorized administrators.
   const { catalog } = await load(env.DB, seed)
-  if (!catalog.products.some((p) => p.visible && p.images.includes(path))) {
+  if (!publicImage(catalog, path)) {
     await authorize(req, env, path)
   }
   const object = await env.BUCKET.get(path.slice(9))

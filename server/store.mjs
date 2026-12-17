@@ -2,7 +2,8 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
-import { changeCatalog, orderMetadata } from '../src/management.ts'
+import { checkStock, inventoryChange, reserve } from '../src/inventory.ts'
+import { changeCatalog, reviseOrder } from '../src/management.ts'
 import { publicCatalog } from '../src/display.ts'
 import { inheritCovers, upgradeSeedCovers, variantCover } from '../src/variantCover.ts'
 import { check } from './http.mjs'
@@ -74,6 +75,10 @@ export function openStore(directory, seedPath) {
     const row = db.prepare('SELECT body FROM products WHERE id = ?').get(id)
     return row && JSON.parse(row.body)
   }
+  const saveStock = (changes) => {
+    const write = db.prepare('UPDATE products SET body=? WHERE id=?')
+    for (const p of changes) write.run(JSON.stringify(p), p.id)
+  }
   const uniqueNames = (list) => {
     const names = list.map((c) => c.name.normalize('NFKC').toLowerCase())
     check(new Set(names).size === names.length, '이미 등록된 카테고리 이름입니다.', 409)
@@ -96,6 +101,11 @@ export function openStore(directory, seedPath) {
       return transaction(db, () => {
         const current = this.catalog(true)
         const next = changeCatalog(current, body)
+        if (body.action === 'banners') {
+          const exists = db.prepare('SELECT 1 FROM uploads WHERE url=?')
+          for (const { image, mobile } of next.settings.banners)
+            for (const src of [image, mobile]) if (src) check(exists.get(src), '등록되지 않은 이미지입니다.')
+        }
         if (body.action === 'removeCategory') {
           db.prepare('DELETE FROM categories WHERE id=?').run(body.id)
         } else if (body.action === 'remove') {
@@ -140,6 +150,7 @@ export function openStore(directory, seedPath) {
       })
     },
     saveProduct(body, id) {
+      if (id) checkStock(body, getProduct(id))
       const product = inheritCovers(productInput(body, id ?? randomUUID()), id && getProduct(id))
       check(
         categories().some((c) => c.id === product.categoryId),
@@ -196,7 +207,10 @@ export function openStore(directory, seedPath) {
         })
         const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0)
         const id = 'OB-' + randomBytes(6).toString('hex').toUpperCase()
-        const snapshot = { ...input, items, total, id, createdAt: new Date().toISOString() }
+        const changes = reserve(this.catalog(true).products, items)
+        saveStock(changes)
+        const snapshot = { ...input, items, total, id, createdAt: new Date().toISOString(),
+          reserved: changes.map((p) => p.id) }
         db.prepare('INSERT INTO orders(id, request_key, fingerprint, snapshot) VALUES (?,?,?,?)').run(
           id,
           key,
@@ -212,15 +226,18 @@ export function openStore(directory, seedPath) {
       }
     },
     updateOrder(id, body) {
-      check(
-        ['new', 'confirmed', 'completed', 'cancelled'].includes(body.status),
-        '주문 처리 상태를 확인해 주세요.',
-      )
-      const row = db
-        .prepare('UPDATE orders SET status=?, snapshot=json_patch(snapshot, ?) WHERE id=? RETURNING snapshot, status')
-        .get(body.status, JSON.stringify(orderMetadata(body)), id)
-      check(row, '주문을 찾을 수 없습니다.', 404)
-      return unpackOrder(row)
+      return transaction(db, () => {
+        const row = db.prepare('SELECT snapshot,status FROM orders WHERE id=?').get(id)
+        check(row, '주문을 찾을 수 없습니다.', 404)
+        const order = unpackOrder(row)
+        const next = reviseOrder(order, body)
+        if (next === order) return order
+        const changes = inventoryChange(this.catalog(true).products, order, next.status)
+        if (order.status === 'cancelled') next.reserved = changes.map((p) => p.id)
+        saveStock(changes)
+        db.prepare('UPDATE orders SET status=?,snapshot=? WHERE id=?').run(next.status, JSON.stringify(next), id)
+        return next
+      })
     },
   }
 }

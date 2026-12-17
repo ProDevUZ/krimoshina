@@ -1,6 +1,7 @@
 import { inheritCovers, upgradeSeedCovers, variantCover } from '../src/variantCover.ts'
 import { check } from '../server/errors.mjs'
-import { changeCatalog } from '../src/management.ts'
+import { applyStock, checkStock, inventoryChange, reserve } from '../src/inventory.ts'
+import { changeCatalog, reviseOrder } from '../src/management.ts'
 import { categoryName, orderInput, productInput } from '../server/validation.mjs'
 import { hash } from './http.js'
 
@@ -38,9 +39,15 @@ export async function edit(env, seed, assets, route, id, body) {
   let result
   if (route === 'catalog') {
     result = changeCatalog(catalog, body)
+    if (body.action === 'banners') {
+      const paths = new Set(result.settings.banners.flatMap((b) => [b.image, b.mobile]).filter(Boolean))
+      for (const src of paths)
+        check(uploadedPath.test(src) && await env.BUCKET.head(src.slice(9)), '등록되지 않은 이미지입니다.')
+    }
   } else if (route === 'products') {
     const index = products.findIndex((p) => p.id === id)
     check(!id || index !== -1, '상품을 찾을 수 없습니다.', 404)
+    if (id) checkStock(body, products[index])
     const p = inheritCovers(productInput(body, id || crypto.randomUUID()), products[index])
     check(
       categories.some((c) => c.id === p.categoryId),
@@ -106,6 +113,8 @@ export function unpack({ ref, created, status, snapshot }) {
     phone: o.phone,
     address: o.address,
     note: o.note ?? o.comment ?? '',
+    history: o.history,
+    reserved: o.reserved,
     memo: o.memo,
     carrier: o.carrier,
     tracking: o.tracking,
@@ -142,13 +151,43 @@ export async function createOrder(db, seed, body) {
   })
   const total = items.reduce((sum, line) => sum + line.price * line.quantity, 0)
   const ref = 'OB-' + crypto.randomUUID().replaceAll('-', '').slice(0, 12).toUpperCase()
-  // Conditional insert commits a complete immutable snapshot at its priced catalog revision.
-  await db
-    .prepare(
-      `INSERT INTO orders(ref,token,fingerprint,created,snapshot)
-      SELECT ?,?,?,?,? FROM catalog WHERE id=1 AND revision=? ON CONFLICT(token) DO NOTHING`,
-    )
-    .bind(ref, key, fingerprint, Date.now(), JSON.stringify({ ...input, items, total }), revision)
-    .run()
+  const changes = reserve(catalog.products, items)
+  const snapshot = JSON.stringify({ ...input, items, total, reserved: changes.map((p) => p.id) })
+  const insert = db.prepare(
+    `INSERT INTO orders(ref,token,fingerprint,created,snapshot)
+    SELECT ?,?,?,?,? FROM catalog WHERE id=1 AND revision=? ON CONFLICT(token) DO NOTHING`,
+  ).bind(ref, key, fingerprint, Date.now(), snapshot, revision)
+  if (changes.length) {
+    await db.batch([insert, stockStatement(db, catalog, revision, changes, ref, snapshot)])
+  } else await insert.run()
   return receipt(await lookup())
+}
+
+// D1 batches commit together. A failed conditional write or a duplicate token must not move stock.
+function stockStatement(db, catalog, revision, changes, ref, snapshot) {
+  const next = { ...catalog, products: applyStock(catalog.products, changes) }
+  return db.prepare(`UPDATE catalog SET payload=?, revision=revision+1
+    WHERE id=1 AND revision=? AND EXISTS (SELECT 1 FROM orders WHERE ref=? AND snapshot=?)`)
+    .bind(JSON.stringify(next), revision, ref, snapshot)
+}
+
+export async function updateOrder(db, seed, ref, body) {
+  const row = await db.prepare('SELECT ref,created,status,snapshot FROM orders WHERE ref=?').bind(ref).first()
+  check(row, '주문을 찾을 수 없습니다.', 404)
+  const order = unpack(row)
+  const next = reviseOrder(order, body)
+  if (next === order) return order
+  const { catalog, revision } = await load(db, seed)
+  const changes = inventoryChange(catalog.products, order, next.status)
+  if (order.status === 'cancelled') next.reserved = changes.map((p) => p.id)
+  // The unique write ID prevents a concurrent identical edit from applying the stock change twice.
+  const snapshot = JSON.stringify({ ...next, writeId: crypto.randomUUID() })
+  const update = db.prepare(`UPDATE orders SET status=?,snapshot=? WHERE ref=? AND status=? AND snapshot=?
+    AND EXISTS (SELECT 1 FROM catalog WHERE id=1 AND revision=?)`)
+    .bind(next.status, snapshot, ref, row.status, row.snapshot, revision)
+  const result = changes.length
+    ? (await db.batch([update, stockStatement(db, catalog, revision, changes, ref, snapshot)]))[0]
+    : await update.run()
+  check(result.meta.changes === 1, '주문 또는 재고가 변경되었습니다. 새로고침해 주세요.', 409)
+  return next
 }

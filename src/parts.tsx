@@ -29,14 +29,14 @@ export function Like({ p }: { p: Product }) {
   )
 }
 
-export function Counter({ n, set }: { n: number; set: (n: number) => void }) {
+export function Counter({ n, set, max = 99 }: { n: number; max?: number; set: (n: number) => void }) {
   return (
     <div className="counter">
       <button type="button" disabled={n <= 1} onClick={() => set(n - 1)} aria-label="수량 줄이기">
         <Minus size={16} />
       </button>
       <b>{n}</b>
-      <button type="button" disabled={n >= 99} onClick={() => set(n + 1)} aria-label="수량 늘리기">
+      <button type="button" disabled={n >= Math.min(max, 99)} onClick={() => set(n + 1)} aria-label="수량 늘리기">
         <Plus size={16} />
       </button>
     </div>

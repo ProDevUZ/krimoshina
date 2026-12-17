@@ -52,7 +52,7 @@ function validate({ name, phone, address, note }: Customer) {
 
 function Items({ edit }: { edit: boolean }) {
   const { cart, lines, setCart } = useStore()
-  const rows = lines.map(({ p, option, productId, quantity, price, invalid, changed }, i) => (
+  const rows = lines.map(({ p, option, productId, quantity, price, invalid, changed, shortage, limit }, i) => (
     <li key={JSON.stringify([productId, option])}>
       {p ? (
         <Link to={productUrl(productId, option)}>
@@ -71,6 +71,7 @@ function Items({ edit }: { edit: boolean }) {
             {quantity}개{quantity > 1 && p && ' × ' + won(p.price)}
           </small>
         )}
+        {shortage && !invalid && <small className="basket-error">남은 재고는 총 {p?.stock}개입니다. 수량을 줄여 주세요.</small>}
         {invalid ? (
           <small className="basket-error">현재 구매할 수 없습니다. 장바구니에서 삭제해 주세요.</small>
         ) : (
@@ -90,7 +91,7 @@ function Items({ edit }: { edit: boolean }) {
             </button>
           ) : (
             <Counter
-              n={quantity}
+              n={quantity} max={limit}
               set={(n) => setCart(cart.map((c, j) => (i === j ? { ...c, quantity: n } : c)))}
             />
           ))}

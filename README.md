@@ -20,15 +20,20 @@ npm start
 
 | Bo‘lim | Vazifalar |
 | --- | --- |
-| [대시보드](http://localhost:4173/admin/dashboard) | Yangi buyurtmalar, yakunlangan buyurtmalar summasi, sotuv holati, toifalar va vitrinadagi mahsulotlar. Sonlarni bosib tegishli ro‘yxatni ochish mumkin. |
-| [주문 관리](http://localhost:4173/admin/orders) | Sana, holat va matn bo‘yicha izlash, CSV, jo‘natma raqami, tashuvchi va ichki izoh. Xaridor buyurtma bergan paytdagi narx, versiya va rasm saqlanadi. |
-| [상품 관리](http://localhost:4173/admin/products) | Mahsulot yaratish, o‘zgartirish, o‘chirish, rasm yuklash va versiyalarga muqova biriktirish. Bitta sahifada tanlangan mahsulotlarning toifasi, ko‘rinishi va sotuv holatini birga o‘zgartirish mumkin. CSV joriy filtrga mos barcha sahifalarni qamrab oladi. |
+| [대시보드](http://localhost:4173/admin/dashboard) | Yangi buyurtmalar, oxirgi 7 kunlik savdo, kunlik grafiklar, sotuv holati, toifalar va vitrina. Sonlarni bosib tegishli ro‘yxatni ochish mumkin. |
+| [주문 관리](http://localhost:4173/admin/orders) | Sana, holat, jo‘natma va matn bo‘yicha izlash, saralash, CSV, jo‘natma raqami, tashuvchi va ichki izoh. **변경 이력** umumiy o‘zgarishlar tarixini ochadi. Xaridor buyurtma bergan paytdagi narx, versiya va rasm saqlanadi. |
+| [상품 관리](http://localhost:4173/admin/products) | Mahsulot yaratish, o‘zgartirish, o‘chirish, rasm yuklash va versiyalarga muqova biriktirish. Filtr natijalaridan 100 tagacha mahsulotning narxi, toifasi, ko‘rinishi va sotuv holatini birga o‘zgartirish mumkin. CSV joriy filtrga mos barcha sahifalarni qamrab oladi. |
 | [카테고리](http://localhost:4173/admin/categories) | Toifa qo‘shish, nomini va tartibini o‘zgartirish, bo‘sh toifani o‘chirish. Kamida bitta toifa qoladi. |
+| [배너 관리](http://localhost:4173/admin/banners) | 12 tagacha banner, har mahsulot uchun bittadan. Sarlavha, qo‘shimcha matn, desktop va mobil rasmlar, ko‘rinish va tartibni boshqarish. Rasm berilmasa, mavjud banner yoki mahsulot muqovasi ishlatiladi. |
 | [고객 내역](http://localhost:4173/admin/customers) | Ro‘yxatdan o‘tmasdan yuborilgan buyurtmalar telefon raqami bo‘yicha guruhlanadi. Bir raqamdan bir necha kishi foydalanishi mumkin. |
-| [판매 분석](http://localhost:4173/admin/reports) | Oxirgi 7 yoki 30 kun, mahsulotlar reytingi va CSV. Hisob Koreya vaqti bo‘yicha buyurtma berilgan kunga bog‘liq. Summaga faqat 처리 완료 holatidagi buyurtmalar kiradi. |
-| [스토어 설정](http://localhost:4173/admin/display) | Yuqori e’lon va yetkazish matni, mavjud to‘rtta bannerning ko‘rinishi va tartibi, New Drops boshiga 10 tagacha mahsulot joylash. |
+| [판매 분석](http://localhost:4173/admin/reports) | Bugun, oxirgi 7, 30, 90 kun yoki 366 kungacha ixtiyoriy oraliq. Oldingi davr bilan solishtirish, o‘rtacha buyurtma, takroriy xaridlar, kunlik savdo va reytinglar uchun CSV. Hisob Koreya vaqti bo‘yicha buyurtma berilgan kunga bog‘liq. Summaga faqat 처리 완료 holatidagi buyurtmalar kiradi. |
+| [스토어 설정](http://localhost:4173/admin/display) | Yuqori e’lon va yetkazish matni, vitrina ko‘rinishi, New Drops boshiga 10 tagacha mahsulot joylash. |
 
-Sotuv holati qo‘lda boshqariladi. Ombor qoldig‘i donalab hisoblanmaydi. Buyurtma tushganidan so‘ng operator ro‘yxatni yangilash uchun **새로고침** tugmasini bosadi. Tashuvchi va jo‘natma raqami operator uchun saqlanadi. Ular tashqi xizmatga yuborilmaydi.
+**Qoldiq.** Mahsulotda **재고 수량** maydoni bo‘sh bo‘lsa, miqdor cheklanmaydi. Son berilsa, barcha versiyalar bitta zaxiradan foydalanadi. Buyurtma qabul qilinganda miqdor kamayadi, nolga yetganda mahsulot sotuvdan va bannerlardan chiqadi. Bekor qilish avval hisobdan chiqarilgan qoldiqni qaytaradi. Bekor qilingan buyurtmani qayta ochishda zaxira tekshiriladi. **구매 가능** orqali sotuvni qo‘lda ham to‘xtatish mumkin.
+
+**Buyurtmalar.** Bosh sahifa, buyurtmalar ro‘yxati, mijozlar va hisobotlar oynasi faol bo‘lganda ma’lumotlar 90 soniyada va oynaga qaytilganda yangilanadi. Har bir buyurtma tarixida qabul qilingan vaqt, holat almashishi hamda qaysi maydonlar o‘zgargani ko‘rsatiladi. Yangilanishdan avvalgi o‘zgarishlar tiklanmaydi. Tashuvchi, jo‘natma raqami va ichki izoh tashqi xizmatlarga yuborilmaydi.
+
+**Hisobotlar.** Savdo ko‘rsatkichlari yetkazish xarajatisiz hisoblanadi. Reytinglar mahsulot, artist, versiya va joriy toifa bo‘yicha guruhlanadi. Takroriy xaridor bir davrda bitta telefon raqamiga kamida ikkita yakunlangan buyurtma bergan mijozdir. Hisobotlar buyurtma ma’lumotlaridan hisoblanadi.
 
 ## Kodni yig‘ish
 
@@ -55,7 +60,7 @@ Loyiha ONBEAT-Sites.zip arxivi asosida ishlab chiqilgan. Joriy kod [ProDevUZ/kri
 | Buyurtma | Cloudflare Worker, D1, R2 | Oldingi D1 yozuvlarini o‘qiydigan Worker hamda alohida Node.js va SQLite serveri |
 | Ko‘rib chiqish | Statik ekranlar yoki server | Oflayn HTML ichida xaridor va admin bir xil mahalliy ma’lumot bilan ishlaydi |
 
-Eski sakkizta mahsulotning ID, narx, variant, holat va dastlabki rasmlari saqlandi. Yangi rasmlar galereyaga qo‘shildi. Yangi bazada LUNÉA guruhining “Pink Rush” nomli namunaviy albomi 24 800 vonga qo‘shiladi. Uydirma relizlar, fotosuratlar va Web Audio orqali yaratiladigan qisqa musiqalar taqdimot uchun. Avvaldan mavjud D1 katalogining ustiga demo yozilmaydi. Katalogni boshlang‘ich to‘ldirish uchun `server/seed.json`, banner ro‘yxati uchun `src/display.ts` ishlatiladi.
+Eski sakkizta mahsulotning ID, narx, variant, holat va dastlabki rasmlari saqlandi. Yangi rasmlar galereyaga qo‘shildi. Yangi bazada LUNÉA guruhining “Pink Rush” nomli namunaviy albomi 24 800 vonga qo‘shiladi. Uydirma relizlar, fotosuratlar va Web Audio orqali yaratiladigan qisqa musiqalar taqdimot uchun. Avvaldan mavjud D1 katalogining ustiga demo yozilmaydi. Katalogni boshlang‘ich to‘ldirish uchun `server/seed.json`, dastlabki banner ro‘yxati uchun `src/display.ts` ishlatiladi.
 
 ## Buyurtmani sinash
 

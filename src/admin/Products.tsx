@@ -167,6 +167,8 @@ export function ProductEditor({
           name: read('name'),
           categoryId,
           price: Number(read('price')),
+          stock: read('stock') ? Number(read('stock')) : null,
+          expectedStock: product?.stock ?? null,
           description: read('description'),
           options,
           optionCoverIndexes,
@@ -269,6 +271,13 @@ export function ProductEditor({
             }}
           />
           <div className="adm-panel">
+            <div className="adm-fields stock-field">
+              <label>재고 수량
+                <input type="number" name="stock" min="0" max="999999999" step="1" inputMode="numeric"
+                  defaultValue={product?.stock} placeholder="수량 제한 없음" />
+              </label>
+              <p className="adm-sub">모든 버전이 재고를 공유합니다. 주문 시 차감되고 취소 시 복원됩니다. 0개면 자동 품절됩니다.</p>
+            </div>
             <label className="adm-toggle">
               스토어에 공개
               <input type="checkbox" role="switch" name="visible" defaultChecked={product?.visible ?? true} />

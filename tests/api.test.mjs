@@ -381,6 +381,37 @@ test('order memo and tracking stay private, preserve the order and survive catal
   await restart()
   await auth()
   const [saved] = (await call(orders)).orders
-  assert.deepEqual(saved, { ...changed, status: 'completed' })
+  const event = saved.history.at(-1)
+  assert.ok(Number.isFinite(Date.parse(event.at)))
+  assert.deepEqual(event, { at: event.at, from: 'confirmed', status: 'completed', fields: [] })
+  assert.deepEqual(saved, { ...changed, status: 'completed', history: [...changed.history, event] })
+  assert.deepEqual(await call(guest, 'POST', draft, 201), receipt)
+})
+
+test('tracked stock, private order history, and bulk prices survive restarts without repricing orders', async (t) => {
+  const { call, auth, restart } = await fixture(t)
+  await auth()
+  const product = products + '/' + album.id
+  await call(product, 'PUT', { ...album, stock: -1 }, 400)
+  await call(product, 'PUT', { ...album, stock: 1.5 }, 400)
+  await call(product, 'PUT', { ...album, stock: 2 })
+  await call(guest, 'POST', { ...draft, items: [line, { ...line, option: album.options[0] }] }, 409)
+  const receipt = await call(guest, 'POST', draft, 201)
+  assert.equal((await call('/api/catalog')).products[0].available, false)
+  const route = orders + '/' + receipt.id
+  await call(route, 'PATCH', { status: 'confirmed', memo: 'test', expectedVersion: 0 })
+  await call(route, 'PATCH', { status: 'completed', expectedVersion: 0 }, 409)
+  await call(route, 'PATCH', { status: 'cancelled', expectedVersion: 1 })
+  const price = { action: 'price', ids: [album.id, 'single'], price: 5000 }
+  await call('/api/admin/catalog', 'PATCH', { ...price, price: 0 }, 400)
+  await call('/api/admin/catalog', 'PATCH', price)
+  await restart()
+  await auth()
+  const list = (await call('/api/catalog')).products
+  assert.equal(list[0].stock, 2)
+  assert.ok(list.filter((p) => price.ids.includes(p.id)).every((p) => p.price === price.price))
+  const [saved] = (await call(orders)).orders
+  assert.equal(saved.total, receipt.total)
+  assert.deepEqual(saved.history.map((e) => [e.status, e.fields]), [['confirmed', ['memo']], ['cancelled', []]])
   assert.deepEqual(await call(guest, 'POST', draft, 201), receipt)
 })

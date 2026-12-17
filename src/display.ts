@@ -1,4 +1,5 @@
-import type { Catalog, Product, StoreSettings } from './types'
+import { selling } from './inventory.ts'
+import type { Banner, Catalog, Product, StoreSettings } from './types'
 
 export const releases = [
   { id: '9', name: 'Pink Rush', art: 'rush', tag: '4th Mini Album' },
@@ -14,15 +15,38 @@ export const defaults: StoreSettings = {
   featuredIds: [],
 }
 
-export function activeBanners({ products, settings = defaults }: Catalog) {
-  return settings.bannerIds.flatMap((id) => {
-    const r = releases.find((r) => r.id === id)
+export function bannerList({ products, settings = defaults }: Catalog): Banner[] {
+  if (settings.banners) return settings.banners
+  const ids = [...settings.bannerIds, ...defaults.bannerIds.filter((id) => !settings.bannerIds.includes(id))]
+  return ids.flatMap((id) => {
+    const r = releases.find((item) => item.id === id)
     const p = products.find((item) => item.id === id)
-    if (!r || !p?.visible || !p.available || !p.name.toLowerCase().includes(r.name.toLowerCase())) return []
-    const image = p.images.find((src) => src.endsWith('/' + r.art + '.webp'))
-    const mobile = p.images.find((src) => src.endsWith('/' + r.art + '-mobile.webp'))
-    return image ? [{ ...r, artist: p.artist, cover: p.images[0], image, mobile }] : []
+    if (!r || !p?.name.toLowerCase().includes(r.name.toLowerCase())) return []
+    return [{ productId: id, title: r.name, tag: r.tag, enabled: settings.bannerIds.includes(id) }]
   })
+}
+
+export function bannerView(b: Banner, p: Product) {
+  const r = releases.find((item) => item.id === p.id && item.name === b.title)
+  const photo = r && p.images.find((src) => src.endsWith('/' + r.art + '.webp'))
+  const art = r && photo && !b.image && !b.mobile ? r.art : 'custom'
+  const mobile = b.mobile || (!b.image && r ? p.images.find((src) => src.endsWith('/' + r.art + '-mobile.webp')) : undefined)
+  return {
+    id: p.id, name: b.title, tag: b.tag, artist: p.artist, cover: p.images[0], art,
+    image: b.image || photo || p.images[0], mobile,
+  }
+}
+
+export function activeBanners(catalog: Catalog) {
+  return bannerList(catalog).flatMap((b) => {
+    const p = catalog.products.find((p) => p.id === b.productId)
+    return b.enabled && p?.visible && selling(p) ? [bannerView(b, p)] : []
+  })
+}
+
+export function publicImage(catalog: Catalog, path: string) {
+  return catalog.products.some((p) => p.visible && p.images.includes(path)) ||
+    activeBanners(catalog).some((b) => b.image === path || b.mobile === path)
 }
 
 export function shelf(products: Product[], ids: string[]) {
@@ -31,13 +55,15 @@ export function shelf(products: Product[], ids: string[]) {
 }
 
 export function publicCatalog({ products, categories, settings }: Catalog): Catalog {
-  const visible = products.filter((p) => p.visible)
+  const visible = products.filter((p) => p.visible).map((p) => p.stock === 0 ? { ...p, available: false } : p)
   const ids = new Set(visible.map((p) => p.id))
   return {
     products: visible,
     categories,
     ...(settings && { settings: {
       ...settings,
+      ...(settings.banners && { banners: settings.banners.filter((b) =>
+        b.enabled && visible.some((p) => p.id === b.productId && selling(p))) }),
       featuredIds: settings.featuredIds.filter((id) => ids.has(id)),
       bannerIds: settings.bannerIds.filter((id) => ids.has(id)),
     } }),

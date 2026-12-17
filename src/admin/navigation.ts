@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 
 export type Page = {
-  tab: 'dashboard' | 'orders' | 'products' | 'categories' | 'customers' | 'reports' | 'display' | 'missing'
+  tab: 'dashboard' | 'orders' | 'products' | 'categories' | 'customers' | 'reports' | 'display' | 'banners' | 'missing'
   slug?: string
 }
 const offline = location.protocol === 'file:' || document.documentElement.dataset.demo === 'true'
@@ -12,7 +12,7 @@ function readPage(): Page {
   const [, section, tab, slug, extra] = path.replace(/\/+$/, '').split('/')
   if (section === 'login' || (section === 'admin' && !tab)) return { tab: 'dashboard' }
   if (section === 'admin' && !slug && !extra &&
-    (tab === 'dashboard' || tab === 'categories' || tab === 'customers' || tab === 'reports' || tab === 'display'))
+    (tab === 'dashboard' || tab === 'categories' || tab === 'customers' || tab === 'reports' || tab === 'display' || tab === 'banners'))
     return { tab }
   if (
     section !== 'admin' ||

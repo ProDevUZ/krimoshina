@@ -86,7 +86,14 @@ function useShop(catalog: Catalog) {
     write(key + 'cart', JSON.stringify(lines))
     write(key + 'attempt', '')
   }
+  function inCart(id: string) {
+    return cart.reduce((n, line) => line.productId === id ? n + line.quantity : n, 0)
+  }
   function add(p: Product, option: string, quantity: number) {
+    if (p.stock !== undefined && inCart(p.id) + quantity > p.stock) {
+      toast('구매 가능한 재고는 총 ' + p.stock + '개입니다.', '/cart')
+      return false
+    }
     const line = cart.find((l) => l.productId === p.id && l.option === option)
     if (!p.available || (line?.quantity || 0) + quantity > 99) {
       toast('같은 옵션은 최대 99개까지 담을 수 있어요.')
@@ -114,11 +121,13 @@ function useShop(catalog: Catalog) {
     return {
       ...l,
       p,
+      shortage: p?.stock !== undefined && inCart(p.id) > p.stock,
+      limit: p?.stock === undefined ? 99 : p.stock - inCart(p.id) + l.quantity,
       invalid: !p?.available || (p.options.length ? !p.options.includes(l.option) : !!l.option),
       changed: !!p && p.price !== l.price,
     }
   })
-  const blocked = lines.some((l) => l.invalid || l.changed)
+  const blocked = lines.some((l) => l.invalid || l.changed || l.shortage)
   const total = lines.reduce((n, l) => n + (l.p?.price || 0) * l.quantity, 0)
   const settings = catalog.settings ?? defaults
   return { ...catalog, settings, delivery: settings.delivery, likes, toggle, cart, setCart, count, add, lines, total, blocked, message, toast, show }

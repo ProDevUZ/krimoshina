@@ -42,6 +42,17 @@ function setup(
   const objects = new Map()
   const env = {
     DB: {
+      async batch(statements) {
+        sqlite.exec('BEGIN IMMEDIATE')
+        try {
+          const result = statements.map((stmt) => stmt.execute())
+          sqlite.exec('COMMIT')
+          return result
+        } catch (error) {
+          sqlite.exec('ROLLBACK')
+          throw error
+        }
+      },
       prepare(query) {
         const stmt = sqlite.prepare(query)
         let args = []
@@ -56,8 +67,11 @@ function setup(
           async all() {
             return { results: stmt.all(...args) }
           },
-          async run() {
+          execute() {
             return { meta: stmt.run(...args) }
+          },
+          async run() {
+            return this.execute()
           },
         }
       },
@@ -341,4 +355,79 @@ test('Cloudflare rate-limits sign-in and checkout independently and rejects expi
   assert.equal((await raw('/api/orders', 'POST', order)).status, 201)
   assert.equal((await raw('/api/orders', 'POST', order)).status, 429)
   assert.equal((await raw('/api/catalog')).status, 200)
+})
+
+test('D1 debits a shared stock count once on concurrent retries and restores it on cancellation', async (t) => {
+  const { api, auth, sqlite } = setup(t)
+  await auth()
+  const path = products + '/' + album.id
+  await api(path, 'PUT', { ...album, stock: 3 })
+  const item = { ...order.items[0], quantity: 1, option: album.options[0] }
+  const body = { ...order, items: [...order.items, item] }
+  const receipts = await Promise.all(Array.from({ length: 5 }, () => api('/api/orders', 'POST', body, 201)))
+  assert.equal(new Set(receipts.map((r) => r.id)).size, 1)
+  const current = async () => (await api('/api/catalog')).products.find((p) => p.id === album.id)
+  assert.equal((await current()).stock, 0)
+  assert.equal((await current()).available, false)
+  await api('/api/orders', 'POST', { ...body, requestId: randomUUID() }, 409)
+  await api(path, 'PUT', { ...album, stock: 9, expectedStock: 3 }, 409)
+  const route = orders + '/' + receipts[0].id
+  const cancelled = await api(route, 'PATCH', { status: 'cancelled', expectedVersion: 0, history: ['bad'] })
+  assert.equal(cancelled.history.length, 1)
+  assert.equal(cancelled.history[0].from, 'new')
+  assert.equal((await current()).stock, 3)
+  await api(route, 'PATCH', { status: 'confirmed', expectedVersion: 0 }, 409)
+  await api(route, 'PATCH', { status: 'cancelled', memo: '수정' })
+  assert.equal((await current()).stock, 3)
+  const reopened = await api(route, 'PATCH', { status: 'confirmed', expectedVersion: 2 })
+  assert.equal(reopened.history.length, 3)
+  assert.equal((await current()).stock, 0)
+  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM orders').get().n, 1)
+  assert.deepEqual(await api('/api/orders', 'POST', body, 201), receipts[0])
+})
+
+test('D1 sold-out conflict leaves both orders and stock untouched after a revision race', async (t) => {
+  const { api, auth, env, sqlite } = setup(t)
+  await auth()
+  await api(products + '/' + album.id, 'PUT', { ...album, stock: 4 })
+  const original = env.DB.batch
+  env.DB.batch = (statements) => {
+    sqlite.prepare('UPDATE catalog SET revision = revision + 1 WHERE id=1').run()
+    return original(statements)
+  }
+  await api('/api/orders', 'POST', order, 409)
+  assert.equal((await api(orders)).orders.length, 0)
+  assert.equal((await api('/api/catalog')).products.find((p) => p.id === album.id).stock, 4)
+})
+
+test('R2 banner assets become public only for published, available campaigns', async (t) => {
+  const { api, raw, auth } = setup(t)
+  await auth()
+  const webp = readFileSync(new URL('../public/media/p1.webp', import.meta.url))
+  const upload = async () => (await (await raw(images, 'POST', webp, 'tester', { 'Content-Type': 'image/webp' })).json()).url
+  const image = await upload()
+  const mobile = await upload()
+  const route = '/api/admin/catalog'
+  const entry = { productId: album.id, enabled: true, title: 'Summer edition', tag: 'LP', image, mobile }
+  const save = (banners, status = 200) => api(route, 'PATCH', { action: 'banners', banners }, status)
+  const access = async (url) => (await raw(url, 'GET', undefined, '')).status
+  assert.equal(await access(image), 401)
+  await save([{ ...entry, image: 'https://example.com/unsafe' }], 400)
+  await save([{ ...entry, image: '/uploads/' + randomUUID() + '.webp' }], 400)
+  await save([entry, entry], 409)
+  await save([entry])
+  assert.equal(await access(image), 200)
+  assert.equal(await access(mobile), 200)
+  const settings = (await api('/api/catalog')).settings
+  assert.deepEqual(settings.banners, [entry])
+  await api(route, 'PATCH', { action: 'settings', settings: { ...settings, notice: '공지' } })
+  assert.deepEqual((await api('/api/catalog')).settings.banners, [entry])
+  await save([{ ...entry, enabled: false }])
+  assert.equal(await access(mobile), 401)
+  assert.deepEqual((await api('/api/catalog')).settings.banners, [])
+  await save([entry])
+  await api(route, 'PATCH', { action: 'soldOut', ids: [album.id] })
+  assert.equal(await access(image), 401)
+  await api(route, 'PATCH', { action: 'remove', ids: [album.id] })
+  assert.deepEqual((await api(route)).settings.banners, [])
 })

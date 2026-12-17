@@ -55,3 +55,51 @@ export function downloadCsv(name: string, rows: Cell[][]) {
   link.click()
   window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
+
+const day = 86_400_000
+
+export function salesPeriod(orders: Order[], from: string, until: string) {
+  const start = Date.parse(from)
+  const size = (Date.parse(until) - start) / day + 1
+  if (!Number.isInteger(size) || size < 1 || size > 366) return null
+  const dates = recentDays(size, Date.parse(until))
+  const daily = new Map(dates.map((date) => [date, [] as Order[]]))
+  const previousStart = koreaDay(start - size * day)
+  const previous: Order[] = []
+  for (const order of orders) {
+    const date = koreaDay(order.createdAt)
+    daily.get(date)?.push(order)
+    if (date >= previousStart && date < from) previous.push(order)
+  }
+  const period = [...daily.values()].flat()
+  function summary(list: Order[]) {
+    const report = totals(list)
+    const completed = list.filter((o) => o.status === 'completed')
+    const buyers = customerHistory(completed)
+    return {
+      ...report, received: list.length, units: report.products.reduce((n, p) => n + p.count, 0),
+      average: report.count ? Math.round(report.sum / report.count) : 0,
+      buyers: buyers.length, repeat: buyers.filter((group) => group.length > 1).length,
+      pending: list.filter((o) => o.status === 'new' || o.status === 'confirmed').length,
+    }
+  }
+  const rows = dates.map((date) => ({ date, ...summary(daily.get(date)!) }))
+  return { current: summary(period), previous: summary(previous), rows, period }
+}
+
+export function breakdown(orders: Order[], by: 'artist' | 'option' | 'category', categories: Map<string, string>) {
+  const values = new Map<string, { name: string; count: number; amount: number }>()
+  for (const order of orders) {
+    if (order.status !== 'completed') continue
+    for (const item of order.items) {
+      const name = by === 'artist' ? item.artist : by === 'category' ? categories.get(item.productId) ?? '삭제 상품' :
+        [item.name, item.option].filter(Boolean).join(' · ')
+      const key = by === 'option' ? JSON.stringify([item.productId, item.option]) : name
+      const row = values.get(key) ?? { name, amount: 0, count: 0 }
+      row.count += item.quantity
+      row.amount += item.quantity * item.price
+      values.set(key, row)
+    }
+  }
+  return [...values.values()].sort((a, b) => b.amount - a.amount)
+}

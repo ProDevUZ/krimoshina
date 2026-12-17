@@ -1,3 +1,4 @@
+import { stockField } from '../src/inventory.ts'
 import { validCoverIndexes } from '../src/variantCover.ts'
 import { check } from './errors.mjs'
 
@@ -51,6 +52,7 @@ export function productInput(body, id) {
     categoryId: text(body.categoryId, '카테고리', 128),
     visible,
     available,
+    ...stockField(body.stock),
   }
 }
 

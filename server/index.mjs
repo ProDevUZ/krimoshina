@@ -1,3 +1,4 @@
+import { publicImage } from '../src/display.ts'
 import { randomBytes } from 'node:crypto'
 import { createServer } from 'node:http'
 import { resolve } from 'node:path'
@@ -84,10 +85,11 @@ export function createStoreServer({
       } else if (path.startsWith('/uploads/')) {
         check(['GET', 'HEAD'].includes(req.method), '허용되지 않은 요청입니다.', 405)
         const file = store.image(path)
+        if (!publicImage(store.catalog(true), path)) auth.require(req)
         res.writeHead(200, {
           'Content-Type': file.content_type,
           'Content-Length': file.data.length,
-          'Cache-Control': 'public, max-age=31536000, immutable',
+          'Cache-Control': 'no-store',
         })
         res.end(req.method === 'HEAD' ? undefined : file.data)
       } else {

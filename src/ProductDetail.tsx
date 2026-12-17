@@ -95,7 +95,7 @@ export function ProductDetail({ item: p, initialVersion }: { item: Product; init
   const counter = (
     <div className="purchase-row">
       수량
-      <Counter n={quantity} set={setQuantity} />
+      <Counter n={quantity} max={p.stock} set={setQuantity} />
     </div>
   )
 
@@ -141,7 +141,7 @@ export function ProductDetail({ item: p, initialVersion }: { item: Product; init
           <h1>{p.name}</h1>
           <div className="release-price">
             <strong className="unit-price">{won(p.price)}</strong>
-            <span>{p.available ? '구매 가능' : '품절'}</span>
+            <span>{p.available ? p.stock === undefined ? '구매 가능' : '재고 ' + p.stock + '개' : '품절'}</span>
           </div>
           <p className="story">{p.description}</p>
           {(p.options.length > 0 || p.available) && (

@@ -1,7 +1,8 @@
 // Imported only by the standalone preview. Nothing here contacts the live store.
 import { inheritCovers, upgradeSeedCovers, validCoverIndexes, variantCover } from './variantCover'
 import { HttpError } from '../server/errors.mjs'
-import { changeCatalog, orderMetadata } from './management'
+import { applyStock, checkStock, inventoryChange, reserve, stockField } from './inventory'
+import { changeCatalog, reviseOrder } from './management'
 import { publicCatalog } from './display'
 import type { CartLine, Catalog, Category, Order, Product } from './types'
 
@@ -95,7 +96,10 @@ function placeOrder(state: Snapshot, body: Record<string, unknown>) {
   })
   const id = 'OB-' + crypto.randomUUID().replaceAll('-', '').slice(0, 12).toUpperCase()
   const total = snapshot.reduce((sum, item) => sum + item.quantity * item.price, 0)
+  const changes = reserve(state.products, snapshot)
+  state.products = applyStock(state.products, changes)
   const order: Order = {
+    reserved: changes.map((p) => p.id),
     ...customer,
     id,
     total,
@@ -145,6 +149,7 @@ function productInput(
     description: field(body.description ?? '', 4000, false),
     visible,
     available,
+    ...stockField(body.stock),
     categoryId,
     options: names,
     ...(covers !== undefined && { optionCoverIndexes: covers }),
@@ -319,7 +324,7 @@ export function installDemo(catalog: Catalog): void {
       }
       return await transact(method !== 'GET', (data) => {
         data.products = data.products.map((p) => upgradeSeedCovers(p, originals.get(p.id)))
-        if (route === 'PATCH /api/admin/catalog') Object.assign(data, changeCatalog(data, body))
+        if (route === 'PATCH /api/admin/catalog') Object.assign(data, changeCatalog(data, body, true))
         if (route === 'GET /api/catalog' || route === 'GET /api/admin/catalog' || route === 'PATCH /api/admin/catalog') {
           const { categories, products, settings } = admin ? data : publicCatalog(data)
           return Response.json({ categories, products: products.map(expandProduct), settings })
@@ -331,9 +336,11 @@ export function installDemo(catalog: Catalog): void {
         if (/^PATCH \/api\/admin\/orders\/[^/]+$/.test(route)) {
           const order = data.orders.find((e) => e.order.id === id)?.order
           check(order, '주문을 찾을 수 없습니다.', 404)
-          check(['new', 'confirmed', 'completed', 'cancelled'].includes(body.status))
-          order.status = body.status
-          Object.assign(order, orderMetadata(body))
+          const next = reviseOrder(order, body)
+          const changes = inventoryChange(data.products, order, next.status)
+          if (order.status === 'cancelled' && next.status !== 'cancelled') next.reserved = changes.map((p) => p.id)
+          data.products = applyStock(data.products, changes)
+          Object.assign(order, next)
           return Response.json(expandOrder(order))
         }
         if (route === 'POST /api/admin/categories') {
@@ -348,6 +355,7 @@ export function installDemo(catalog: Catalog): void {
         }
         if (route === 'POST /api/admin/products' || /^PUT \/api\/admin\/products\/[^/]+$/.test(route)) {
           const create = method === 'POST'
+          if (!create) checkStock(body, data.products.find((p) => p.id === id))
           const product = inheritCovers(
             productInput(body, create ? crypto.randomUUID() : id, data, refs),
             data.products.find((p) => p.id === id),

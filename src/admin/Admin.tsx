@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
   ChartColumn,
+  GalleryHorizontal,
   LayoutDashboard,
   SlidersHorizontal,
   Trash2,
@@ -25,7 +26,9 @@ import { productUrl, url } from '../nav'
 import { Categories } from './Categories'
 import { type Filters, OrderDetail, Orders } from './Orders'
 import type { CatalogChange } from '../management'
-import { Dashboard, Customers, Reports } from './Insights'
+import { Banners } from './Banners'
+import { Reports } from './Analytics'
+import { Dashboard, Customers } from './Insights'
 import { allProducts, ProductList } from './ProductList'
 import { Display } from './Display'
 import { ProductEditor } from './Products'
@@ -33,12 +36,14 @@ import { ApiError, type Controls, Empty, Heading, message, request, Spinner } fr
 import { storefront, useAdminRoute } from './navigation'
 import './admin.css'
 import './workspace.css'
+import './studio.css'
 
 const sections = [
   { id: 'dashboard', label: '대시보드', short: '홈', icon: LayoutDashboard },
   { id: 'orders', label: '주문 관리', short: '주문', icon: ListOrdered },
   { id: 'products', label: '상품 관리', short: '상품', icon: Disc3 },
   { id: 'categories', label: '카테고리', short: '분류', icon: Tags },
+  { id: 'banners', label: '배너 관리', short: '배너', icon: GalleryHorizontal },
   { id: 'customers', label: '고객 내역', short: '고객', icon: Users },
   { id: 'reports', label: '판매 분석', short: '분석', icon: ChartColumn },
   { id: 'display', label: '스토어 설정', short: '설정', icon: SlidersHorizontal },
@@ -157,6 +162,34 @@ function Workspace({ initial, leave }: { initial: Data; leave: (expired: boolean
     window.scrollTo(0, 0)
   }, [page])
 
+  // Keep live order totals fresh without replacing an editor or an in-flight save.
+  useEffect(() => {
+    if (busy || dirty || page.slug || !['dashboard', 'orders', 'customers', 'reports'].includes(page.tab)) return
+    const controller = new AbortController()
+    let loading = false
+    async function refresh() {
+      if (document.hidden || loading) return
+      loading = true
+      try {
+        const data = await loadData(controller.signal)
+        if (!controller.signal.aborted) setData(data)
+      } catch (error) {
+        if (controller.signal.aborted) return
+        if (error instanceof ApiError && error.status === 401) leave(true)
+        else setNotice({ kind: 'alert', text: '자동 새로고침에 실패했습니다. 다시 시도해 주세요.' })
+      } finally {
+        loading = false
+      }
+    }
+    const interval = window.setInterval(refresh, 90_000)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      controller.abort()
+      window.clearInterval(interval)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [busy, dirty, page, leave])
+
   const controls: Controls = {
     busy,
     dirty: setDirty,
@@ -183,6 +216,10 @@ function Workspace({ initial, leave }: { initial: Data; leave: (expired: boolean
       setDirty(false)
       done?.()
     }, '변경 사항을 저장했습니다.')
+  }
+  const seeDay = (date: string) => {
+    setOrderFilters({ status: 'all', text: '', from: date, until: date })
+    navigate({ tab: 'orders' })
   }
   const openOrder = (slug: string) => navigate({ tab: 'orders', slug })
   const openProduct = (slug: string) => navigate({ tab: 'products', slug })
@@ -255,7 +292,7 @@ function Workspace({ initial, leave }: { initial: Data; leave: (expired: boolean
                 {refresh}{add}
               </div>
             </Heading>
-            <Dashboard catalog={catalog} orders={orders} open={openOrder} edit={openProduct}
+            <Dashboard banners={() => navigate({ tab: 'banners' })} seeDay={seeDay} catalog={catalog} orders={orders} open={openOrder} edit={openProduct}
               display={() => navigate({ tab: 'display' })} reports={() => navigate({ tab: 'reports' })}
               seeProducts={(patch) => {
                 setProductFilters({ ...allProducts, ...patch })
@@ -274,11 +311,10 @@ function Workspace({ initial, leave }: { initial: Data; leave: (expired: boolean
         </>}
         {page.tab === 'reports' && <>
           <Heading title="판매 분석">{refresh}</Heading>
-          <Reports orders={orders} seeDay={(date) => {
-            setOrderFilters({ status: 'all', text: '', from: date, until: date })
-            navigate({ tab: 'orders' })
-          }} />
+          <Reports orders={orders} catalog={catalog} seeDay={seeDay} />
         </>}
+        {page.tab === 'banners' && <Banners catalog={catalog} controls={controls}
+          save={(banners) => update({ action: 'banners', banners })} />}
         {page.tab === 'display' && <Display
           key={JSON.stringify(catalog.settings)}
           catalog={catalog} controls={controls}
@@ -297,16 +333,19 @@ function Workspace({ initial, leave }: { initial: Data; leave: (expired: boolean
             <>
               <button className="adm-back" onClick={() => navigate({ tab: 'orders' })}>
                 <ChevronLeft size={16} />
-                주문 목록
+                {orderFilters.history ? '변경 이력' : '주문 목록'}
               </button>
               {activeOrder ? (
                 <OrderDetail
                   key={activeOrder.id}
                   order={activeOrder}
                   controls={controls}
-                  onSave={(next) =>
-                    setData({ catalog, orders: orders.map((row) => (row.id === next.id ? next : row)) })
-                  }
+                  onSave={async (next) => {
+                    const updatedOrders = orders.map((row) => row.id === next.id ? next : row)
+                    setData({ catalog, orders: updatedOrders })
+                    if ((next.status === 'cancelled') !== (activeOrder.status === 'cancelled'))
+                      setData({ catalog: await request<Catalog>('catalog'), orders: updatedOrders })
+                  }}
                 />
               ) : (
                 <Empty>주문을 찾을 수 없습니다.</Empty>
@@ -383,6 +422,10 @@ function Workspace({ initial, leave }: { initial: Data; leave: (expired: boolean
             <Heading title="카테고리" />
             <Categories
               key={catalog.categories.length}
+              browse={(category) => {
+                setProductFilters({ ...allProducts, category })
+                navigate({ tab: 'products' })
+              }}
               list={catalog.categories}
               products={catalog.products}
               remove={(category) => {

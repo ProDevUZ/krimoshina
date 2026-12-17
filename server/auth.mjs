@@ -3,7 +3,7 @@ import { check } from './http.mjs'
 
 const lifetime = 8 * 60 * 60
 const cookie = 'onbeat_sid'
-const attributes = 'HttpOnly; SameSite=Strict; Path=/api/admin'
+const attributes = 'HttpOnly; SameSite=Strict; Path=/'
 const digest = (text) => createHash('sha256').update(text).digest()
 
 function sessionId(req) {

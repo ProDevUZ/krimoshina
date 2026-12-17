@@ -1,9 +1,12 @@
-import { useLayoutEffect, useRef, useState } from 'react'
-import { ArrowUpRight, ChevronRight, Download, Inbox, Users } from 'lucide-react'
+import { useState } from 'react'
+import { ArrowUpRight, ChevronLeft, ChevronRight, ImagePlus, Inbox, Users } from 'lucide-react'
 import type { Catalog, Order } from '../types'
-import { shelf } from '../display'
+import { Trend } from './Analytics'
+import { BannerPreview } from './Banners'
+import { selling as inStock } from '../inventory'
+import { activeBanners, shelf } from '../display'
 import { Status } from './Orders'
-import { customerHistory, downloadCsv, koreaDay, recentDays, totals } from './reports'
+import { customerHistory, koreaDay, recentDays, salesPeriod, totals } from './reports'
 import { Empty, money, normalized, Pagination, SearchField, SelectField } from './ui'
 
 type HistoryProps = { orders: Order[]; open: (id: string) => void }
@@ -20,24 +23,32 @@ function History({ orders, open }: HistoryProps) {
   ))
 }
 
-export function Dashboard({ catalog, orders, open, seeProducts, seeOrders, edit, display, reports }: HistoryProps & {
+export function Dashboard({ catalog, orders, open, seeProducts, seeOrders, edit, display, reports, banners, seeDay }: HistoryProps & {
   catalog: Catalog
   seeProducts: (filter: { category?: string; status?: string }) => void
   seeOrders: (onlyNew?: boolean) => void
   edit: (id: string) => void
   display: () => void
   reports: () => void
+  banners: () => void
+  seeDay: (date: string) => void
 }) {
   const { categories, products, settings } = catalog
   const visible = products.filter((p) => p.visible)
-  const selling = visible.filter((p) => p.available).length
+  const selling = visible.filter(inStock).length
+  const lineup = activeBanners(catalog)
+  const [slide, setSlide] = useState(0)
+  const position = slide % (lineup.length || 1)
+  const days = recentDays(7)
+  const weekly = salesPeriod(orders, days[0], days[6])!
+  const low = products.filter((p) => p.stock && p.stock <= 5).length
   const drops = shelf(products, settings?.featuredIds ?? []).slice(0, 5)
   const categoriesBySize = categories.map((c) => ({
     ...c, count: products.filter((p) => p.categoryId === c.id).length,
   })).sort((a, b) => b.count - a.count)
   const stats = [
     { label: '신규 주문', value: orders.filter((o) => o.status === 'new').length, action: () => seeOrders(true) },
-    { label: '누적 완료 금액', value: money(totals(orders).sum), action: reports },
+    { label: '최근 7일 매출', value: money(weekly.current.sum), action: reports },
     { label: '판매 중', value: selling, action: () => seeProducts({ status: 'selling' }) },
     { label: '품절 상품', value: visible.length - selling, action: () => seeProducts({ status: 'soldOut' }) },
   ]
@@ -48,8 +59,46 @@ export function Dashboard({ catalog, orders, open, seeProducts, seeOrders, edit,
           <span>{s.label} <ArrowUpRight size={15} /></span><strong>{s.value}</strong>
         </button>)}
       </div>
+      <div className="studio-split home-feature">
+        <section className="studio-panel">
+          <div className="adm-section-title">
+            <h2>메인 배너</h2>
+            <button className="adm-more" onClick={banners}>배너 관리<ChevronRight size={15} /></button>
+          </div>
+          {lineup.length ? <>
+            <button className="campaign-link" onClick={banners}><BannerPreview view={lineup[position]} /></button>
+            <div className="campaign-nav">
+              <button aria-label="이전 배너" disabled={lineup.length < 2} onClick={() => setSlide(position + lineup.length - 1)}><ChevronLeft size={18} /></button>
+              {lineup.map((b, i) => <button key={b.id} title={b.name} aria-label={b.name} aria-current={i === position}
+                onClick={() => setSlide(i)}><img src={b.cover} alt="" /></button>)}
+              <button aria-label="다음 배너" disabled={lineup.length < 2} onClick={() => setSlide(position + 1)}><ChevronRight size={18} /></button>
+            </div>
+          </> : <button className="adm-empty" onClick={banners}><ImagePlus />배너 추가</button>}
+        </section>
+        <section className="studio-panel inventory-panel">
+          <div className="adm-section-title"><h2>상품 현황</h2>
+            <button className="adm-more" onClick={() => seeProducts({})}>상품 관리<ChevronRight size={15} /></button>
+          </div>
+          <button className="studio-disc" aria-label={'전체 상품 ' + products.length + '개'} onClick={() => seeProducts({})}
+            style={{ background: 'conic-gradient(#6755cf ' + selling / (products.length || 1) * 100 + '%, #ef4084 0 ' +
+              visible.length / (products.length || 1) * 100 + '%, #dfdce8 0)' }}>
+            <span><b>{products.length}</b>전체 상품</span>
+          </button>
+          <div className="stock-links">
+            {[['판매 중', 'selling', selling], ['품절', 'soldOut', visible.length - selling], ['비공개', 'hidden', products.length - visible.length]].map(([name, status, count]) =>
+              <button key={status} onClick={() => seeProducts({ status: String(status) })}>{name}<b>{count}</b></button>)}
+          </div>
+          {!!low && <button className="adm-more" onClick={() => seeProducts({ status: 'low' })}>재고 5개 이하 {low}개<ChevronRight size={16} /></button>}
+        </section>
+      </div>
       <div className="adm-overview">
-        <section className="adm-drops">
+        <section className="studio-panel week-summary">
+          <div className="adm-section-title"><h2>최근 7일</h2>
+            <button className="adm-more" onClick={reports}>판매 분석<ChevronRight size={15} /></button>
+          </div>
+          <Trend rows={weekly.rows} seeDay={seeDay} />
+        </section>
+        <section className="adm-drops studio-panel">
           <div className="adm-section-title">
             <h2>New Drops</h2>
             <button className="adm-more" onClick={display}>진열 편집 <ChevronRight size={15} /></button>
@@ -62,7 +111,7 @@ export function Dashboard({ catalog, orders, open, seeProducts, seeOrders, edit,
           </div>
           {!drops.length && <Empty>공개된 상품이 없습니다.</Empty>}
         </section>
-        <section className="adm-mix">
+        <section className="adm-mix studio-panel">
           <div className="adm-section-title">
             <h2>카테고리별 상품</h2>
             <button className="adm-more" onClick={() => seeProducts({})}>전체 {products.length} <ChevronRight size={15} /></button>
@@ -75,7 +124,7 @@ export function Dashboard({ catalog, orders, open, seeProducts, seeOrders, edit,
             </button>)}
           </div>
         </section>
-        <section className="adm-recent">
+        <section className="adm-recent studio-panel">
           <div className="adm-section-title">
             <h2>최근 주문</h2>
             <button className="adm-more" onClick={() => seeOrders()}>전체 보기 <ChevronRight size={15} /></button>
@@ -114,66 +163,5 @@ export function Customers({ orders, open }: HistoryProps) {
       {!groups.length && <Empty><Users size={28} />표시할 고객 내역이 없습니다.</Empty>}
     </div>
     <Pagination page={current} total={Math.ceil(groups.length / 15)} onPage={go} />
-  </>
-}
-
-export function Reports({ orders, seeDay }: { orders: Order[]; seeDay: (date: string) => void }) {
-  const [range, setRange] = useState('7')
-  const chart = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => {
-    if (chart.current) chart.current.scrollLeft = chart.current.scrollWidth
-  }, [range])
-  const dates = recentDays(Number(range))
-  const daily = new Map(dates.map((date) => [date, [] as Order[]]))
-  for (const order of orders) daily.get(koreaDay(order.createdAt))?.push(order)
-  const period = [...daily.values()].flat()
-  const report = totals(period)
-  const rows = dates.map((date) => {
-    const group = daily.get(date)!
-    return { date, received: group.length, ...totals(group) }
-  })
-  const peak = Math.max(1, ...rows.map((r) => r.received))
-  return <>
-    <div className="adm-batch adm-period">
-      <SelectField label="분석 기간" value={range} onChange={setRange}>
-        <option value="7">최근 7일</option><option value="30">최근 30일</option>
-      </SelectField>
-      <span>{dates[0]} – {dates.at(-1)} (KST)</span>
-      <button className="adm-download" onClick={() => downloadCsv('reports', [
-        ['주문일 (KST)', '전체', '처리 완료', '취소', '완료 금액'],
-        ...rows.map((r) => [r.date, r.received, r.count, r.cancelled, r.sum]),
-      ])}><Download size={16} /> CSV</button>
-    </div>
-    <div className="adm-metrics">
-      <div>전체 주문<strong>{period.length}</strong></div>
-      <div>처리 완료 금액<strong>{money(report.sum)}</strong></div>
-      <div>처리 완료<strong>{report.count}</strong></div>
-      <div>취소<strong>{report.cancelled}</strong></div>
-    </div>
-    <div className="adm-stack">
-      <section className="adm-panel">
-        <h2>일별 주문 수</h2>
-        <div className="adm-chart" data-range={range} ref={chart}>
-          {rows.map(({ date, received }) => (
-            <button key={date} title={date + ' · ' + received + '건'} aria-label={date + ' 주문 ' + received + '건'}
-              onClick={() => seeDay(date)}>
-              <b style={{ height: 110 * received / peak }}><span>{received}</span></b>
-              <small>{date.slice(5).replace('-', '/')}</small>
-            </button>
-          ))}
-        </div>
-        <p className="adm-sub">주문 접수일 기준으로 집계합니다. 완료 금액은 배송비를 제외한 처리 완료 주문의 합계입니다.</p>
-      </section>
-      <section className="adm-panel">
-        <h2>상품별 판매 순위</h2>
-        {report.products.map((p, i) => (
-          <div className="adm-summary-row" key={i}>
-            <img src={p.image} alt="" /><span><b>{p.name}</b><small>{p.artist}</small></span>
-            <b>{p.count}개</b><b>{money(p.amount)}</b>
-          </div>
-        ))}
-        {!report.count && <Empty>이 기간에 처리 완료된 주문이 없습니다.</Empty>}
-      </section>
-    </div>
   </>
 }

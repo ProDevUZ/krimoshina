@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { ArrowDown, ArrowUp, Check, Eye, EyeOff, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Check, X } from 'lucide-react'
 import type { Catalog, StoreSettings } from '../types'
-import { activeBanners, defaults, releases } from '../display'
+import { defaults, shelf } from '../display'
 import { type Controls, Heading, SelectField, Spinner } from './ui'
 
 export function Display({ catalog, controls, save }: {
@@ -18,35 +18,24 @@ export function Display({ catalog, controls, save }: {
     setDraft(next)
     dirty(changed(next))
   }
-  const active = activeBanners({ ...catalog, settings: draft })
   const products = new Map(catalog.products.map((p) => [p.id, p]))
-  const { featuredIds, bannerIds } = draft
-  function row(id: string, field: 'featuredIds' | 'bannerIds') {
-    const ids = draft[field]
-    const index = ids.indexOf(id)
-    const product = products.get(id)
-    const banner = field === 'bannerIds'
-    const name = banner ? releases.find((r) => r.id === id)?.name : product?.name
-    const enabled = index >= 0
-    const live = banner ? active.some((r) => r.id === id) : product?.visible
+  const { featuredIds } = draft
+  function row(id: string) {
+    const index = featuredIds.indexOf(id)
+    const product = products.get(id)!
     function move(to: number) {
-      const next = [...ids]
+      const next = [...featuredIds]
       next.splice(index, 1)
       next.splice(to, 0, id)
-      update({ [field]: next })
+      update({ featuredIds: next })
     }
-    const action = !banner ? '제거' : enabled ? '숨기기' : '보이기'
     return <div className="adm-placement" key={id}>
-      {product ? <img src={product.images[0]} alt="" /> : <div />}
-      <span><b>{name}</b><small>{!enabled ? '숨김' : !live ? '노출 불가' : product?.artist}</small></span>
-      {enabled && <>
-        <button type="button" disabled={busy || !index} aria-label={name + ' 위로'} onClick={() => move(index - 1)}><ArrowUp size={16} /></button>
-        <button type="button" disabled={busy || index === ids.length - 1} aria-label={name + ' 아래로'} onClick={() => move(index + 1)}><ArrowDown size={16} /></button>
-      </>}
-      <button type="button" disabled={busy} aria-label={name + ' ' + action} title={action}
-        onClick={() => update({ [field]: enabled ? ids.filter((item) => item !== id) : [...ids, id] })}>
-        {!banner ? <X size={16} /> : enabled ? <Eye size={17} /> : <EyeOff size={17} />}
-      </button>
+      <img src={product.images[0]} alt="" />
+      <span><b>{product.name}</b><small>{product.visible ? product.artist : '비공개'}</small></span>
+      <button type="button" disabled={busy || !index} aria-label={product.name + ' 위로'} onClick={() => move(index - 1)}><ArrowUp size={16} /></button>
+      <button type="button" disabled={busy || index === featuredIds.length - 1} aria-label={product.name + ' 아래로'} onClick={() => move(index + 1)}><ArrowDown size={16} /></button>
+      <button type="button" disabled={busy} aria-label={product.name + ' 제거'}
+        onClick={() => update({ featuredIds: featuredIds.filter((item) => item !== id) })}><X size={16} /></button>
     </div>
   }
   return (
@@ -79,9 +68,11 @@ export function Display({ catalog, controls, save }: {
             </label>
           </section>
           <section className="adm-panel">
-            <h2>메인 배너</h2>
-            <p className="adm-sub">전용 배너가 있는 판매 중인 상품만 노출됩니다. 현재 {active.length}개 노출 예정</p>
-            {[...bannerIds, ...defaults.bannerIds.filter((id) => !bannerIds.includes(id))].map((id) => row(id, 'bannerIds'))}
+            <h2>진열 미리보기</h2>
+            {draft.notice && <p className="studio-notice">{draft.notice}</p>}
+            <div className="studio-shelf">{shelf(catalog.products, featuredIds).slice(0, 5).map((p) =>
+              <img key={p.id} alt={p.name} src={p.images[0]} />)}</div>
+            <p className="adm-sub">{draft.delivery}</p>
           </section>
         </div>
         <section className="adm-panel">
@@ -93,7 +84,7 @@ export function Display({ catalog, controls, save }: {
             {catalog.products.filter((p) => p.visible && !featuredIds.includes(p.id)).map((p) =>
               <option key={p.id} value={p.id}>{p.artist} · {p.name}</option>)}
           </SelectField>
-          {featuredIds.map((id) => row(id, 'featuredIds'))}
+          {featuredIds.map(row)}
         </section>
       </div>
     </form>

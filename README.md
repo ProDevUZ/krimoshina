@@ -51,6 +51,8 @@ Frontendni tezkor yangilash uchun `npm run dev:api` va boshqa terminalda `npm ru
 
 ## Katalog va manbalar
 
+Bosh sahifadagi oltita guruh banneri uchun [surat manbalari va mahsulotlar](docs/hero-sources.json) ro‘yxati saqlangan. Admin → Banners bo‘limida ularning tartibi, sarlavhasi va ko‘rinishini o‘zgartirish mumkin. Yuklangan rasm standart surat o‘rniga chiqadi. Ikkala rasm maydoni bo‘shatilsa, guruh surati qaytadi. Guruh bannerlari har 7 soniyada almashadi. Qo‘lda slayd tanlash yoki klaviatura orqali bannerga o‘tish almashishni to‘xtatadi. Qurilmada harakatni kamaytirish sozlamasi yoqilgan bo‘lsa, karusel qo‘lda ishga tushiriladi.
+
 [Manbalar ro‘yxati](server/sources.json) ONBEAT identifikatorini [Kpopalbums](https://www.kpopalbums.com/collections/album) relizi, rasm manzili, SHA-256 nazorat qiymati va olingan paytdagi USD narxi bilan bog‘laydi. 2026-12-18 katalogida 400 ta mahsulot, 437 ta alohida rasm bor. Bir relizning bir xil narxli muqovalari bitta mahsulot ichida tanlanadi. Umumiy surat berilgan versiyalar nomi bo‘yicha tanlanadi. Mahsulot kartasida nashr turi va reliz sanasi tahrirlanadi.
 
 | Kategoriya | Demo | Hozir |

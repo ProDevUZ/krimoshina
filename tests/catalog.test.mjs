@@ -10,7 +10,7 @@ import demo from '../server/archive/demo-100.json' with { type: 'json' }
 import sources from '../server/sources.json' with { type: 'json' }
 import { openStore } from '../server/store.mjs'
 import { productInput } from '../server/validation.mjs'
-import { activeBanners } from '../src/display.ts'
+import { activeBanners, bannerView } from '../src/display.ts'
 import { variantCover } from '../src/variantCover.ts'
 
 test('each category has four times its legacy size, distinct products and traceable images/prices', () => {
@@ -48,10 +48,40 @@ test('each category has four times its legacy size, distinct products and tracea
     }
     if (p.optionCoverIndexes) p.options.forEach((o, i) => assert.equal(variantCover(p, o), p.images[i]))
   }
-  assert.equal(activeBanners(seed).length, 4)
   assert(products.some(p => p.price >= 200000))
   assert(products.some(p => p.price < 10000))
   assert.throws(() => productInput({ ...products[0], releaseDate: '2026-02-29' }, 'id'))
+})
+
+test('artist banners use distinct local photo pairs and respect admin overrides and availability', () => {
+  const banners = activeBanners(seed)
+  assert.deepEqual(banners.map(b => b.artist), ['BLACKPINK', 'BTS', 'TWICE', 'Stray Kids', 'IVE', 'ENHYPEN'])
+  assert.deepEqual(banners.map(b => b.id), seed.settings.bannerIds)
+  const hashes = new Set()
+  for (const b of banners) {
+    assert.equal(b.art, 'artist-hero')
+    assert.equal(b.useCover, false)
+    assert.equal(b.compact, false)
+    assert.equal(b.album, b.artist !== 'BLACKPINK')
+    for (const path of [b.mobile, b.image]) {
+      assert.match(path, /^\/media\/hero\/[a-z-]+\.jpg$/)
+      const data = readFileSync(new URL('../public' + path, import.meta.url))
+      assert.equal(data.readUInt16BE(0), 0xffd8)
+      hashes.add(createHash('sha256').update(data).digest('hex'))
+    }
+  }
+  assert.equal(hashes.size, 12)
+  const [first] = seed.settings.banners
+  const product = seed.products.find(p => p.id === first.productId)
+  const customized = bannerView({ ...first, image: '/uploads/custom.jpg' }, product)
+  assert.equal(customized.image, '/uploads/custom.jpg')
+  assert.equal(customized.art, 'custom')
+  assert.equal(customized.mobile, undefined)
+  assert.equal(bannerView(first, { ...product, artist: 'Different group' }).useCover, true)
+  const changed = structuredClone(seed)
+  changed.settings.banners[0].enabled = false
+  changed.products.find(p => p.artist === 'BTS' && p.id === banners[1].id).stock = 0
+  assert.deepEqual(activeBanners(changed).map(b => b.id), seed.settings.bannerIds.slice(2))
 })
 
 test('SQLite upgrades untouched demo data, preserves order snapshots, respects edits and avoids reseeding', t => {

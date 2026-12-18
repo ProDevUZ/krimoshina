@@ -49,6 +49,7 @@ const js = outputFiles
   .find((file) => file.path.endsWith('.js'))
   .text.replaceAll('/wordmark.svg', dataUrl('/wordmark.svg'))
   .replaceAll('/mark.svg', dataUrl('/mark.svg'))
+  .replace(/\/media\/hero\/[a-z-]+\.jpg/g, dataUrl)
 const css = (outputFiles.find((file) => file.path.endsWith('.css'))?.text ?? '').replace(
   /url\(\s*['"]?(\/[^'"\s)]+)['"]?\s*\)/g,
   (_, path) => 'url("' + dataUrl(path) + '")',

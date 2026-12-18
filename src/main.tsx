@@ -6,6 +6,7 @@ import { Shop } from './Shop'
 import type { Catalog } from './types'
 import './base.css'
 import './shop.css'
+import './hero.css'
 const Admin = lazy(() => import('./admin/Admin'))
 
 function Loading() {

@@ -1,0 +1,56 @@
+[
+  {
+    "artist": "BLACKPINK",
+    "productId": "ka-9156202004735",
+    "slug": "deadline",
+    "source": "https://www.ygfamily.com/en/artists/blackpink/profile",
+    "photo": "https://www.ygfamily.com/contents/images/2026/02/profile%282560x1480%29.jpg",
+    "image": "/media/hero/deadline.jpg",
+    "mobile": "/media/hero/deadline-mobile.jpg"
+  },
+  {
+    "artist": "BTS",
+    "productId": "ka-7459583852799",
+    "slug": "tear",
+    "source": "https://ibighit.com/en/bts/discography/detail/love_yourself-tear",
+    "photo": "https://ibighit.com/public/bts/images/bts/discography/love_yourself-tear/photo01-01.jpg",
+    "image": "/media/hero/tear.jpg",
+    "mobile": "/media/hero/tear-mobile.jpg"
+  },
+  {
+    "artist": "TWICE",
+    "productId": "ka-7948969574655",
+    "slug": "ready",
+    "source": "https://dbkpop.com/2023/02/21/twice-ready-to-be-concept-photos-1-group-textless-hd-hq/",
+    "photo": "https://dbkpop.com/wp-content/uploads/2023/02/twice_ready_to_be_concept_all_group_2.jpg",
+    "image": "/media/hero/ready.jpg",
+    "mobile": "/media/hero/ready-mobile.jpg"
+  },
+  {
+    "artist": "Stray Kids",
+    "productId": "ka-7792071082239",
+    "slug": "maxident",
+    "source": "https://dbkpop.com/2022/10/18/stray-kids-maxident-concept-photos-hd-hq/",
+    "photo": "https://dbkpop.com/wp-content/uploads/2022/10/stray_kids_maxident_concept_all_group.jpg",
+    "image": "/media/hero/maxident.jpg",
+    "mobile": "/media/hero/maxident-mobile.jpg"
+  },
+  {
+    "artist": "IVE",
+    "productId": "ka-8474618364159",
+    "slug": "switch",
+    "source": "https://dbkpop.com/2024/04/29/ive-switch-concept-photos-hd-hq/",
+    "photo": "https://dbkpop.com/wp-content/uploads/2024/04/ive_Switch_concept_all_group_profile.jpg",
+    "image": "/media/hero/switch.jpg",
+    "mobile": "/media/hero/switch-mobile.jpg"
+  },
+  {
+    "artist": "ENHYPEN",
+    "productId": "ka-6649002754236",
+    "slug": "carnival",
+    "source": "https://dbkpop.com/2021/04/06/enhypen-border-carnival-teaser-photos-hype-ver-hd-hq/",
+    "photo": "https://dbkpop.com/wp-content/uploads/2021/04/ENHYPEN_Border_Carnival_Teaser_HYPE_all_group_2.jpg",
+    "image": "/media/hero/carnival.jpg",
+    "mobile": "/media/hero/carnival-mobile.jpg"
+  }
+]

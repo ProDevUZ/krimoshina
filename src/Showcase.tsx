@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, Square, Play } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Pause, Square, Play } from 'lucide-react'
 import { ShoppingBag } from './storeIcons'
 import { useStore } from './state'
 import { Link, productUrl } from './nav'
@@ -90,18 +90,45 @@ function Player({ id, title, cover }: { id: string; title: string; cover: string
 export function Showcase() {
   const list = activeBanners(useStore())
   const [slide, setSlide] = useState(0)
+  const [paused, setPaused] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true)
+  const [hovered, setHovered] = useState(false)
   const touch = useRef([0, 0])
-  if (!list.length) return null
-  const pos = slide % list.length
+  const pos = slide % (list.length || 1)
   const current = list[pos]
+  const rotate = list.length > 1 && list.some(item => item.theme)
+  const playing = rotate && !paused && !hovered
+  const next = list[(pos + 1) % (list.length || 1)]
+  // Load only the upcoming photo, and only at the resolution in use.
+  useEffect(() => {
+    if (!playing || !next?.theme) return
+    const img = new Image()
+    img.fetchPriority = 'low'
+    img.src = next.mobile && window.matchMedia('(max-width: 700px)').matches ? next.mobile : next.image
+  }, [playing, next?.image, next?.mobile, next?.theme])
+  useEffect(() => {
+    if (!playing) return
+    const timer = window.setInterval(() => {
+      if (!document.hidden) setSlide(index => (index + 1) % list.length)
+    }, 7000)
+    return () => window.clearInterval(timer)
+  }, [playing, list.length])
+  if (!current) return null
+  function select(index: number) {
+    setPaused(true)
+    setSlide(index)
+  }
   function change(offset: number) {
-    setSlide((pos + offset + list.length) % list.length)
+    select((pos + offset + list.length) % list.length)
   }
   return (
     <section
       className={'showcase ' + current.art + (current.useCover ? ' release-hero' : '')}
       data-release={current.id}
+      data-theme={current.theme}
       aria-label="추천 상품"
+      onPointerEnter={e => { if (e.pointerType === 'mouse') setHovered(true) }}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={e => { if (e.target.matches(':focus-visible')) setPaused(true) }}
       onTouchStart={(e) => {
         const { clientX, clientY } = e.touches[0]
         touch.current = [clientX, clientY]
@@ -129,18 +156,24 @@ export function Showcase() {
         />
       </picture>}
       <div className="stage wrap">
-        <div key={'art-' + current.id} className="artwork" aria-live="polite">
+        <div key={'art-' + current.id} className="artwork" aria-live={playing ? 'off' : 'polite'}>
           <div className="artist-line">
             <b>{current.artist}</b>
             {current.tag && <><i />{current.tag}</>}
           </div>
-          <h1 aria-label={current.name}>{current.art === 'rush' ? <PinkRush /> : current.name}</h1>
+          <h1 aria-label={current.name} className={current.compact ? 'long-title' : undefined}>
+            {current.art === 'rush' ? <PinkRush /> : current.name}
+            {current.theme === 'deadline' && <svg className="tour-stroke" viewBox="0 0 470 40" aria-hidden="true" fill="currentColor">
+              <path d="M1 36Q153 3 430 9L465 15Q196 12 47 36L98 24Z" />
+              <path d="M420 0Q414 16 443 18Q414 17 407 40Q413 18 386 17Q413 17 420 0Z" />
+            </svg>}
+          </h1>
           <Link to={productUrl(current.id)} className="release-btn">
-            <ShoppingBag size={18} strokeWidth={2} /> {current.art === 'custom' ? '상품 보러가기' : '앨범 보러가기'}
+            <ShoppingBag size={18} strokeWidth={2} /> {current.album ? '앨범 보러가기' : '상품 보러가기'}
           </Link>
         </div>
         {list.length > 1 && (
-          <div className="pager">
+          <div className="pager" data-rotation={rotate || undefined}>
             <button aria-label="이전 배너" onClick={() => change(-1)}>
               <ChevronLeft size={18} />
             </button>
@@ -151,7 +184,7 @@ export function Showcase() {
                   key={r.id}
                   aria-label={r.name + ' 배너'}
                   aria-current={i === pos}
-                  onClick={() => setSlide(i)}
+                  onClick={() => select(i)}
                 />
               ))}
             </div>
@@ -159,9 +192,13 @@ export function Showcase() {
             <button aria-label="다음 배너" onClick={() => change(1)}>
               <ChevronRight size={18} />
             </button>
+            {rotate && <button className="rotation" aria-label={paused ? '배너 자동 재생' : '배너 일시 정지'}
+              onClick={() => { setPaused(!paused); setHovered(false) }}>
+              {paused ? <Play size={14} fill="currentColor" /> : <Pause size={14} fill="currentColor" />}
+            </button>}
           </div>
         )}
-        {current.art !== 'custom' && <Player key={current.id} id={current.id} title={current.name} cover={current.cover} />}
+        {current.art !== 'custom' && !current.theme && <Player key={current.id} id={current.id} title={current.name} cover={current.cover} />}
       </div>
     </section>
   )

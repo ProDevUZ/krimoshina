@@ -1,5 +1,6 @@
 import { selling } from './inventory.ts'
 import type { Banner, Catalog, Product, StoreSettings } from './types'
+import portraits from '../docs/hero-sources.json' with { type: 'json' }
 
 export const releases = [
   { id: '9', name: 'Pink Rush', art: 'rush', tag: '4th Mini Album' },
@@ -27,15 +28,22 @@ export function bannerList({ products, settings = defaults }: Catalog): Banner[]
 }
 
 export function bannerView(b: Banner, p: Product) {
+  // A merchant upload always takes precedence over the built-in photo set.
+  const portrait = !b.image && !b.mobile
+    ? portraits.find((item) => item.productId === p.id && item.artist === p.artist)
+    : undefined
   const r = releases.find((item) => item.id === p.id && item.name === b.title)
   const photo = r && p.images.find((src) => src.endsWith('/' + r.art + '.webp'))
-  const art = r && photo && !b.image && !b.mobile ? r.art : 'custom'
-  const mobile = b.mobile || (!b.image && r ? p.images.find((src) => src.endsWith('/' + r.art + '-mobile.webp')) : undefined)
+  const art = portrait ? 'artist-hero' : r && photo && !b.image && !b.mobile ? r.art : 'custom'
+  const mobile = b.mobile || portrait?.mobile || (!b.image && r ? p.images.find((src) => src.endsWith('/' + r.art + '-mobile.webp')) : undefined)
   return {
+    theme: portrait?.slug,
+    compact: portrait && (b.title.length > 14 || !p.name.toLowerCase().includes(b.title.toLowerCase())),
+    album: art !== 'custom' && p.categoryId === '1',
     pairedCover: !b.image && !b.mobile && art === 'custom' && p.optionCoverIndexes ? p.images[1] : undefined,
     useCover: !b.image && !b.mobile && art === 'custom',
     id: p.id, name: b.title, tag: b.tag, artist: p.artist, cover: p.images[0], art,
-    image: b.image || photo || p.images[0], mobile,
+    image: b.image || portrait?.image || photo || p.images[0], mobile,
   }
 }
 

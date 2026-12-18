@@ -7486,35 +7486,49 @@
     "featuredIds": [],
     "banners": [
       {
+        "productId": "ka-9156202004735",
+        "title": "DEADLINE",
+        "tag": "World Tour Merch",
+        "enabled": true
+      },
+      {
+        "productId": "ka-7459583852799",
+        "title": "Love Yourself",
+        "tag": "Tear · 3rd Album",
+        "enabled": true
+      },
+      {
+        "productId": "ka-7948969574655",
+        "title": "READY TO BE",
+        "tag": "12th Mini Album",
+        "enabled": true
+      },
+      {
         "productId": "ka-7792071082239",
         "title": "MAXIDENT",
         "tag": "Mini Album",
         "enabled": true
       },
       {
-        "productId": "ka-9688325816575",
-        "title": "SANA",
-        "tag": "ARENA HOMME · 2026.10",
+        "productId": "ka-8474618364159",
+        "title": "SWITCH",
+        "tag": "2nd EP",
         "enabled": true
       },
       {
-        "productId": "ka-8953352192255",
-        "title": "WHIPLASH",
-        "tag": "Vinyl LP",
-        "enabled": true
-      },
-      {
-        "productId": "ka-7978078732543",
-        "title": "ME",
-        "tag": "Single Album",
+        "productId": "ka-6649002754236",
+        "title": "Carnival",
+        "tag": "BORDER · 2nd Mini Album",
         "enabled": true
       }
     ],
     "bannerIds": [
+      "ka-9156202004735",
+      "ka-7459583852799",
+      "ka-7948969574655",
       "ka-7792071082239",
-      "ka-9688325816575",
-      "ka-8953352192255",
-      "ka-7978078732543"
+      "ka-8474618364159",
+      "ka-6649002754236"
     ]
   }
 }

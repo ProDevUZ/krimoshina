@@ -1,0 +1,181 @@
+/* Each photo keeps the full group in frame. The left edge blends into the
+   title area on wide screens, and the bottom edge into the mobile controls. */
+[data-theme="deadline"] {
+  --stage: #191b2c;
+  --light: #41475d;
+  --type: #ffb3cd;
+  --text: #fff5fa;
+  --mark: #ff438f;
+}
+[data-theme="tear"] {
+  --stage: #ffdaa9;
+  --light: #f0c5b1;
+  --type: #55253a;
+  --text: #341c2a;
+}
+[data-theme="ready"] {
+  --stage: #ffecd1;
+  --light: #f2d2ae;
+  --type: #9f3227;
+  --text: #412218;
+}
+[data-theme="maxident"] {
+  --stage: #ffe1ee;
+  --light: #d9dcec;
+  --type: #be115c;
+  --text: #251431;
+}
+[data-theme="switch"] {
+  --stage: #c9ffec;
+  --light: #acd4d6;
+  --type: #44319b;
+  --text: #1a1a40;
+}
+[data-theme="carnival"] {
+  --stage: #290b16;
+  --light: #6f1b1b;
+  --type: #ffce96;
+  --text: #fff0df;
+}
+
+.showcase.artist-hero, .campaign[data-art="artist-hero"] {
+  color: var(--text);
+  background: linear-gradient(118deg, var(--stage) 3%, var(--light) 62%);
+}
+.showcase.artist-hero::before, .campaign[data-art="artist-hero"]::before { display: none; }
+.showcase.artist-hero .cover-photo, .campaign[data-art="artist-hero"] img {
+  inset: 0 0 auto auto;
+  height: 100%;
+  width: min(61%, 1320px);
+  object-position: center var(--crop, 44%);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--edge, 12%));
+}
+[data-theme="ready"] img, [data-theme="switch"] img, [data-theme="tear"] img { --edge: 8%; }
+[data-theme="maxident"] { --crop: 0%; }
+[data-theme="switch"] { --crop: 20%; }
+[data-theme="ready"] { --crop: 24%; }
+[data-theme="carnival"] { --crop: 28%; }
+.showcase.artist-hero .artwork { max-width: 37vw; }
+.artist-hero .artist-line { font-size: clamp(.8rem, 1.1vw, 1.28rem); white-space: nowrap; overflow: hidden; }
+.artist-hero .artist-line b {
+  font-size: 1.2em;
+  letter-spacing: .08em;
+  color: var(--type);
+  flex-shrink: 0;
+}
+.artist-hero[data-theme="deadline"] .artist-line b {
+  border: .115em solid;
+  padding: .18em .42em;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+.showcase.artist-hero .artwork h1 {
+  font: 900 min(6.95vw, 148px)/.99 Inter, Pretendard, sans-serif;
+  width: fit-content;
+  position: relative;
+  color: var(--type);
+  letter-spacing: -.075em;
+  white-space: nowrap;
+  margin: .13em 0 .4em -.045em;
+}
+.showcase.artist-hero:is([data-theme="deadline"], [data-theme="maxident"]) h1 {
+  transform: skewX(-10deg);
+}
+.tour-stroke {
+  position: absolute;
+  color: var(--mark);
+  width: 102%;
+  top: 89%;
+  left: -2%;
+  transform: rotate(-1.5deg);
+}
+.showcase.artist-hero[data-theme="deadline"] h1 { margin-bottom: .62em; }
+.showcase.artist-hero:is([data-theme="tear"], [data-theme="carnival"]) h1 {
+  font-family: 'Times New Roman', Times, serif;
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -.065em;
+  font-size: min(8.4vw, 176px);
+}
+.showcase.artist-hero[data-theme="tear"] h1 { font-size: min(6.25vw, 130px); }
+.showcase.artist-hero[data-theme="ready"] h1 {
+  font-size: min(5.26vw, 112px);
+  letter-spacing: -.065em;
+  margin-block: .25em .52em;
+}
+.showcase.artist-hero[data-theme="switch"] h1 { font-size: min(8.2vw, 172px); }
+.showcase.artist-hero .artwork h1.long-title {
+  font: 820 clamp(24px, 3.25vw, 65px)/1.04 Inter, Pretendard, sans-serif;
+  letter-spacing: -.045em;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.long-title .tour-stroke { display: none; }
+.showcase.artist-hero .release-btn {
+  background: var(--text);
+  color: var(--stage);
+}
+.showcase.artist-hero[data-theme="deadline"] .release-btn { background: var(--type); }
+.showcase.artist-hero :focus-visible { outline-color: var(--text); }
+.pager[data-rotation] .rotation { border-color: transparent; margin: 0 0 0 -7px; }
+.pager[data-rotation] .segments { width: min(11vw, 156px); }
+@media (hover:hover) {
+  .showcase.artist-hero .release-btn:hover { transform: translateY(-2px); }
+  .artist-hero .pager > button:hover { background: color-mix(in srgb, currentColor 13%, transparent); }
+}
+@media (min-width: 2160px) {
+  .showcase.artist-hero .cover-photo {
+    right: calc(50% - 1080px);
+    mask-image: linear-gradient(90deg, transparent, #000 var(--edge, 12%), #000 96%, transparent);
+  }
+}
+@media (min-width: 701px) and (max-width: 1199px) {
+  .showcase.artist-hero { height: 36.8vw; min-height: 262px; }
+  .showcase.artist-hero .artwork { top: 42%; max-width: 38vw; }
+  .artist-hero .artist-line { gap: 9px; font-size: clamp(.68rem, 1.4vw, .88rem); }
+  .pager[data-rotation] { bottom: 14px; gap: 7px; }
+  .pager[data-rotation] .segments { width: 11vw; }
+}
+@media (max-width: 700px) {
+  .showcase.artist-hero {
+    height: calc(min(65vw, 400px) + clamp(174px, 45vw, 214px));
+    background: linear-gradient(170deg, var(--light) 22%, var(--stage) 85%);
+  }
+  .showcase.artist-hero .cover-photo {
+    width: 100%;
+    height: min(66.66vw, 416px);
+    mask-image: linear-gradient(black 69%, transparent 100%);
+    object-position: center var(--crop, 44%);
+  }
+  .showcase.artist-hero[data-theme="deadline"] .cover-photo { height: 58vw; }
+  .showcase.artist-hero .artwork { max-width: 100%; bottom: 87px; }
+  .artist-hero .artist-line { font-size: clamp(.76rem, 3vw, 1rem); gap: 9px; }
+  .artist-hero .artist-line b { font-size: 1.12em; }
+  .showcase.artist-hero .artwork h1 { font-size: min(16.2vw, 90px); margin: .16em 0 0 -.025em; }
+  .showcase.artist-hero[data-theme="tear"] h1 { font-size: min(15vw, 86px); }
+  .showcase.artist-hero[data-theme="ready"] h1 { font-size: min(13vw, 73px); }
+  .showcase.artist-hero[data-theme="carnival"] h1 { font-size: min(18vw, 98px); }
+  .showcase.artist-hero .artwork h1.long-title { font-size: clamp(24px, 7vw, 40px); }
+  .showcase.artist-hero .release-btn {
+    top: calc(100% + 25px);
+    min-height: 42px;
+    padding-inline: clamp(12px, 4vw, 24px);
+  }
+  .pager[data-rotation] { height: 42px; bottom: 20px; gap: clamp(4px, 1.6vw, 12px); }
+  .pager[data-rotation] .segments { width: 12vw; }
+  .pager[data-rotation] .rotation { margin: 0; }
+  .pager[data-rotation] > button { width: 36px; height: 36px; }
+}
+@media (max-width: 479px) {
+  .pager[data-rotation] .segments { width: auto; }
+  .pager[data-rotation] .segments button { display: none; }
+  .pager[data-rotation] .segments::before { content: '/'; opacity: .5; }
+}
+@media (max-width: 355px) {
+  .pager[data-rotation] { gap: 3px; }
+  .pager[data-rotation] > button { width: 32px; height: 34px; }
+  .showcase.artist-hero .release-btn { padding-inline: 10px; font-size: .8rem; }
+}

@@ -8,7 +8,7 @@ import { type Controls, Empty, Heading, request, SelectField, Spinner } from './
 export function BannerPreview({ view, mobile = false }: {
   view: ReturnType<typeof bannerView>; mobile?: boolean
 }) {
-  return <div className={'campaign ' + (mobile ? 'vertical' : '')} data-art={view.art}>
+  return <div className={'campaign ' + (mobile ? 'vertical' : '')} data-art={view.art} data-theme={view.theme}>
     <img src={mobile && view.mobile ? view.mobile : view.image} alt="" />
     <div>
       <span>{view.artist}{view.tag && ' · ' + view.tag}</span>
@@ -100,9 +100,10 @@ export function Banners({ catalog, controls, save }: {
         <div ref={lineup} className="campaign-list">
           {list.map((b, i) => {
             const p = products.get(b.productId)!
+            const view = bannerView(b, p)
             return <button key={b.productId} aria-pressed={i === index} onClick={() => select(i)}>
               <span>{String(i + 1).padStart(2, '0')}</span>
-              <img alt="" src={bannerView(b, p).image} />
+              <img alt="" src={view.mobile || view.image} />
               <span><b>{b.title || 'Untitled'}</b><small>{stateOf(b)} · {p.artist}</small></span>
               {b.enabled ? <Eye size={17} /> : <EyeOff size={17} />}
             </button>

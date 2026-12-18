@@ -98,6 +98,19 @@ test('cover has separate mobile art, accessible slide controls and matching coll
   assert.match(render(older, '/'), /aria-label="VOLT"/)
 })
 
+test('homepage opens with BLACKPINK and each featured group links to its own product', () => {
+  const store = JSON.parse(readFileSync(resolve(root, 'server/seed.json'), 'utf8'))
+  for (const current of [...store.settings.banners]) {
+    const hero = render(store, '/').split('</section>')[0]
+    assert(hero.includes('aria-label="' + current.title + '"'))
+    assert(hero.includes('href="/product/' + current.productId + '"'))
+    assert.match(hero, /srcSet="\/media\/hero\/[a-z-]+-mobile\.jpg"/i)
+    assert.match(hero, /aria-label="배너 자동 재생"/)
+    assert.doesNotMatch(hero, /Inst\. Demo/)
+    store.settings.banners.push(store.settings.banners.shift())
+  }
+})
+
 test('artist search ignores accents and filters by category', () => {
   const html = render(catalog, '/catalog?q=lunea&category=1')
   assert.equal(html.match(/<article /g).length, 3)
